@@ -1,0 +1,6 @@
+{
+  "name": "SAU TAYARI — SAU Entry Test Preparation",
+  "description": "Independent student preparation platform for Sindh Agriculture University (SAU), Tandojam entry test: mock tests, past papers, instant +1/-1 scoring, and verified admission updates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

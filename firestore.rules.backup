@@ -1,0 +1,347 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Tiered Admin Authorization: verified email match (extensible to custom claims)
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'aneelbheermani@gmail.com';
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUser(data, userId) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'role', 'status', 'emailVerified', 'attemptsCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'role', 'status', 'emailVerified', 'attemptsCount', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && isValidId(data.uid)
+        && isBoundedString(data.fullName, 2, 120)
+        && isBoundedString(data.email, 3, 200)
+        && (data.role == 'student' || (data.role == 'admin' && isAdmin()))
+        && data.status in ['active', 'suspended']
+        && data.emailVerified is bool
+        && data.attemptsCount is int
+        && data.attemptsCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMockTestSummary(data, testId) {
+      return data.keys().hasAll(['id', 'kind', 'title', 'category', 'description', 'mcqCount', 'durationMinutes', 'displayOrder', 'isPublished', 'hasUnpublishedDraft', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'kind', 'title', 'category', 'description', 'mcqCount', 'durationMinutes', 'displayOrder', 'isPublished', 'hasUnpublishedDraft', 'createdAt', 'updatedAt'])
+        && data.id == testId
+        && isValidId(data.id)
+        && data.kind == 'mock'
+        && isBoundedString(data.title, 2, 200)
+        && isBoundedString(data.category, 1, 120)
+        && isBoundedString(data.description, 0, 1500)
+        && data.mcqCount is int && data.mcqCount >= 0 && data.mcqCount <= 250
+        && data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 300
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 10000
+        && data.isPublished is bool
+        && data.hasUnpublishedDraft is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPastPaperSummary(data, paperId) {
+      return data.keys().hasAll(['id', 'kind', 'title', 'category', 'description', 'year', 'mcqCount', 'durationMinutes', 'displayOrder', 'isPublished', 'hasUnpublishedDraft', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'kind', 'title', 'category', 'description', 'year', 'mcqCount', 'durationMinutes', 'displayOrder', 'isPublished', 'hasUnpublishedDraft', 'createdAt', 'updatedAt'])
+        && data.id == paperId
+        && isValidId(data.id)
+        && data.kind == 'past_paper'
+        && isBoundedString(data.title, 2, 200)
+        && isBoundedString(data.category, 1, 120)
+        && isBoundedString(data.description, 0, 1500)
+        && data.year is int && data.year >= 1990 && data.year <= 2100
+        && data.mcqCount is int && data.mcqCount >= 0 && data.mcqCount <= 250
+        && data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 300
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 10000
+        && data.isPublished is bool
+        && data.hasUnpublishedDraft is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestContent(data) {
+      return data.keys().hasAll(['mcqs', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'category', 'description', 'year', 'durationMinutes', 'displayOrder', 'mcqs', 'updatedAt'])
+        && (!('title' in data) || isBoundedString(data.title, 2, 200))
+        && (!('category' in data) || isBoundedString(data.category, 1, 120))
+        && (!('description' in data) || isBoundedString(data.description, 0, 1500))
+        && (!('year' in data) || (data.year is int && data.year >= 1990 && data.year <= 2100))
+        && (!('durationMinutes' in data) || (data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 300))
+        && (!('displayOrder' in data) || (data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 10000))
+        && data.mcqs is list
+        && data.mcqs.size() <= 250
+        && (data.mcqs.size() == 0 || data.mcqs[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestAttempt(data, attemptId) {
+      return data.keys().hasAll(['id', 'studentId', 'studentName', 'testId', 'testKind', 'testTitle', 'testCategory', 'durationMinutes', 'startedAt', 'expiresAt', 'submittedAt', 'status', 'durationSecondsUsed', 'totalQuestions', 'correctCount', 'incorrectCount', 'skippedCount', 'obtainedMarks', 'percentage', 'answers', 'reviewItems', 'createdAt'])
+        && data.keys().hasOnly(['id', 'studentId', 'studentName', 'testId', 'testKind', 'testTitle', 'testCategory', 'testYear', 'durationMinutes', 'startedAt', 'expiresAt', 'submittedAt', 'status', 'durationSecondsUsed', 'totalQuestions', 'correctCount', 'incorrectCount', 'skippedCount', 'obtainedMarks', 'percentage', 'answers', 'reviewItems', 'createdAt'])
+        && data.id == attemptId
+        && isValidId(data.id)
+        && isValidId(data.studentId)
+        && isBoundedString(data.studentName, 1, 120)
+        && isValidId(data.testId)
+        && data.testKind in ['mock', 'past_paper']
+        && isBoundedString(data.testTitle, 1, 200)
+        && isBoundedString(data.testCategory, 0, 120)
+        && (!('testYear' in data) || (data.testYear is int && data.testYear >= 1990 && data.testYear <= 2100))
+        && data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 300
+        && isBoundedString(data.startedAt, 1, 64)
+        && isBoundedString(data.expiresAt, 1, 64)
+        && isBoundedString(data.submittedAt, 1, 64)
+        && data.status == 'completed'
+        && data.durationSecondsUsed is int && data.durationSecondsUsed >= 0 && data.durationSecondsUsed <= 86400
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 250
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.totalQuestions
+        && data.incorrectCount is int && data.incorrectCount >= 0 && data.incorrectCount <= data.totalQuestions
+        && data.skippedCount is int && data.skippedCount >= 0 && data.skippedCount <= data.totalQuestions
+        && (data.correctCount + data.incorrectCount + data.skippedCount) == data.totalQuestions
+        && data.obtainedMarks is int && data.obtainedMarks == (data.correctCount - data.incorrectCount)
+        && data.percentage is number && data.percentage >= -100 && data.percentage <= 100
+        && data.answers is map
+        && data.answers.keys().size() <= 250
+        && data.reviewItems is list
+        && data.reviewItems.size() == data.totalQuestions
+        && (data.reviewItems.size() == 0 || data.reviewItems[0] is map)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAnnouncement(data, announcementId) {
+      return data.keys().hasAll(['id', 'title', 'session', 'category', 'shortDescription', 'fullDetails', 'publicationDate', 'applicationStartDate', 'applicationDeadline', 'entryTestDate', 'instructions', 'officialSourceLink', 'applyOnlineLink', 'isImportant', 'isPublished', 'isArchived', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'session', 'category', 'shortDescription', 'fullDetails', 'publicationDate', 'applicationStartDate', 'applicationDeadline', 'entryTestDate', 'instructions', 'officialSourceLink', 'applyOnlineLink', 'attachmentUrl', 'isImportant', 'isPublished', 'isArchived', 'createdAt', 'updatedAt'])
+        && data.id == announcementId
+        && isValidId(data.id)
+        && isBoundedString(data.title, 2, 240)
+        && isBoundedString(data.session, 0, 120)
+        && isBoundedString(data.category, 1, 100)
+        && isBoundedString(data.shortDescription, 2, 600)
+        && isBoundedString(data.fullDetails, 0, 4000)
+        && isBoundedString(data.publicationDate, 0, 40)
+        && isBoundedString(data.applicationStartDate, 0, 40)
+        && isBoundedString(data.applicationDeadline, 0, 40)
+        && isBoundedString(data.entryTestDate, 0, 40)
+        && isBoundedString(data.instructions, 0, 1500)
+        && isBoundedString(data.officialSourceLink, 0, 500)
+        && isBoundedString(data.applyOnlineLink, 0, 500)
+        && (!('attachmentUrl' in data) || isBoundedString(data.attachmentUrl, 0, 500))
+        && data.isImportant is bool
+        && data.isPublished is bool
+        && data.isArchived is bool
+        && !(data.isPublished == true && data.isArchived == true)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWebsiteSettings(data) {
+      return data.keys().hasAll(['siteName', 'tagline', 'slogan', 'heroHeading', 'heroDescription', 'campusImageUrl', 'logoUrl', 'footerDescription', 'footerDisclaimer', 'officialLinks', 'updatedAt'])
+        && data.keys().hasOnly(['siteName', 'tagline', 'slogan', 'heroHeading', 'heroDescription', 'campusImageUrl', 'logoUrl', 'footerDescription', 'footerDisclaimer', 'officialLinks', 'updatedAt'])
+        && isBoundedString(data.siteName, 2, 100)
+        && isBoundedString(data.tagline, 0, 200)
+        && isBoundedString(data.slogan, 0, 200)
+        && isBoundedString(data.heroHeading, 0, 240)
+        && isBoundedString(data.heroDescription, 0, 600)
+        && isBoundedString(data.campusImageUrl, 0, 500)
+        && isBoundedString(data.logoUrl, 0, 500)
+        && isBoundedString(data.footerDescription, 0, 600)
+        && isBoundedString(data.footerDisclaimer, 0, 600)
+        && data.officialLinks is map
+        && data.officialLinks.keys().hasAll(['websiteUrl', 'admissionsInfoUrl', 'admissionPortalUrl', 'cmsPortalUrl'])
+        && data.officialLinks.keys().hasOnly(['websiteUrl', 'admissionsInfoUrl', 'admissionPortalUrl', 'cmsPortalUrl'])
+        && isBoundedString(data.officialLinks.websiteUrl, 0, 500)
+        && isBoundedString(data.officialLinks.admissionsInfoUrl, 0, 500)
+        && isBoundedString(data.officialLinks.admissionPortalUrl, 0, 500)
+        && isBoundedString(data.officialLinks.cmsPortalUrl, 0, 500)
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().status == 'active'
+        && incoming().attemptsCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().role == 'student' || isAdmin());
+      allow update: if isValidId(userId)
+        && isSignedIn()
+        && isValidUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'role', 'emailVerified', 'attemptsCount', 'fullName', 'updatedAt'])) ||
+          (
+            isOwner(userId)
+            && existing().status == 'active'
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && (
+              (incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'emailVerified', 'updatedAt']) && incoming().attemptsCount == existing().attemptsCount) ||
+              (incoming().diff(existing()).affectedKeys().hasOnly(['attemptsCount', 'updatedAt']) && incoming().attemptsCount == existing().attemptsCount + 1)
+            )
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /mockTests/{testId} {
+      allow get: if isValidId(testId) && (isAdmin() || resource == null || existing().isPublished == true);
+      allow list: if isAdmin() || existing().isPublished == true;
+      allow create: if isValidId(testId)
+        && isAdmin()
+        && isValidMockTestSummary(incoming(), testId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(testId)
+        && isAdmin()
+        && isValidMockTestSummary(incoming(), testId)
+        && incoming().id == existing().id
+        && incoming().kind == existing().kind
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'description', 'mcqCount', 'durationMinutes', 'displayOrder', 'isPublished', 'hasUnpublishedDraft', 'updatedAt']);
+      allow delete: if isValidId(testId) && isAdmin();
+
+      match /content/{docId} {
+        allow get: if isValidId(testId) && isValidId(docId) && (
+          isAdmin() ||
+          (docId == 'published' && isSignedIn() && get(/databases/$(database)/documents/mockTests/$(testId)).data.isPublished == true)
+        );
+        allow list: if isAdmin();
+        allow create, update: if isValidId(testId)
+          && (docId == 'published' || docId == 'draft')
+          && isAdmin()
+          && existsAfter(/databases/$(database)/documents/mockTests/$(testId))
+          && isValidTestContent(incoming())
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(testId) && (docId == 'published' || docId == 'draft') && isAdmin();
+      }
+    }
+
+    match /pastPapers/{paperId} {
+      allow get: if isValidId(paperId) && (isAdmin() || resource == null || existing().isPublished == true);
+      allow list: if isAdmin() || existing().isPublished == true;
+      allow create: if isValidId(paperId)
+        && isAdmin()
+        && isValidPastPaperSummary(incoming(), paperId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(paperId)
+        && isAdmin()
+        && isValidPastPaperSummary(incoming(), paperId)
+        && incoming().id == existing().id
+        && incoming().kind == existing().kind
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'description', 'year', 'mcqCount', 'durationMinutes', 'displayOrder', 'isPublished', 'hasUnpublishedDraft', 'updatedAt']);
+      allow delete: if isValidId(paperId) && isAdmin();
+
+      match /content/{docId} {
+        allow get: if isValidId(paperId) && isValidId(docId) && (
+          isAdmin() ||
+          (docId == 'published' && isSignedIn() && get(/databases/$(database)/documents/pastPapers/$(paperId)).data.isPublished == true)
+        );
+        allow list: if isAdmin();
+        allow create, update: if isValidId(paperId)
+          && (docId == 'published' || docId == 'draft')
+          && isAdmin()
+          && existsAfter(/databases/$(database)/documents/pastPapers/$(paperId))
+          && isValidTestContent(incoming())
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(paperId) && (docId == 'published' || docId == 'draft') && isAdmin();
+      }
+    }
+
+    match /testAttempts/{attemptId} {
+      allow get: if isValidId(attemptId) && isSignedIn() && (isAdmin() || resource == null || existing().studentId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || existing().studentId == request.auth.uid);
+      allow create: if isValidId(attemptId)
+        && isSignedIn()
+        && isValidTestAttempt(incoming(), attemptId)
+        && incoming().studentId == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.attemptsCount == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.attemptsCount + 1
+        && (
+          (incoming().testKind == 'mock' && exists(/databases/$(database)/documents/mockTests/$(incoming().testId)) && get(/databases/$(database)/documents/mockTests/$(incoming().testId)).data.isPublished == true) ||
+          (incoming().testKind == 'past_paper' && exists(/databases/$(database)/documents/pastPapers/$(incoming().testId)) && get(/databases/$(database)/documents/pastPapers/$(incoming().testId)).data.isPublished == true)
+        );
+      allow update, delete: if isValidId(attemptId) && isAdmin();
+    }
+
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && (isAdmin() || resource == null || existing().isPublished == true);
+      allow list: if isAdmin() || existing().isPublished == true;
+      allow create: if isValidId(announcementId)
+        && isAdmin()
+        && isValidAnnouncement(incoming(), announcementId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(announcementId)
+        && isAdmin()
+        && isValidAnnouncement(incoming(), announcementId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'session', 'category', 'shortDescription', 'fullDetails', 'publicationDate', 'applicationStartDate', 'applicationDeadline', 'entryTestDate', 'instructions', 'officialSourceLink', 'applyOnlineLink', 'attachmentUrl', 'isImportant', 'isPublished', 'isArchived', 'updatedAt']);
+      allow delete: if isValidId(announcementId) && isAdmin();
+    }
+
+    match /websiteSettings/{settingId} {
+      allow get: if settingId == 'global';
+      allow list: if false;
+      allow create, update: if settingId == 'global'
+        && isAdmin()
+        && isValidWebsiteSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

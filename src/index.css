@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-maroon: #702B32;
+  --color-maroon-dark: #5A2127;
+  --color-agri: #38633D;
+  --color-agri-dark: #294B2D;
+  --color-cream: #F7F1E7;
+  --color-canvas: #FAF9F6;
+  --color-ink: #252525;
+  --color-gold: #C9A45C;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #252525;
+    background-color: #FAF9F6;
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color: #F4EFE6;
+    background-color: #111214;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sau-guidance-surface {
+  font-family: "Inter", "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.sau-guidance-surface h1,
+.sau-guidance-surface h2,
+.sau-guidance-surface h3,
+.sau-guidance-surface .font-guidance-display {
+  font-family: "Playfair Display", Georgia, ui-serif, serif;
+}
+
+@keyframes sauWaFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes sauWaRing {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.18;
+  }
+}
+
+.sau-wa-float {
+  animation: sauWaFloat 3.6s ease-in-out infinite;
+}
+
+.sau-wa-ring {
+  animation: sauWaRing 3.6s ease-in-out infinite;
+}
+
+@keyframes sauMentorFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes sauMentorRing {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.25;
+  }
+}
+
+@keyframes sauMentorGlow {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.sau-mentor-float {
+  animation: sauMentorFloat 3.8s ease-in-out infinite;
+}
+
+.sau-mentor-ring {
+  animation: sauMentorRing 3.4s ease-in-out infinite;
+}
+
+.sau-mentor-glow {
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .sau-wa-float,
+  .sau-wa-ring,
+  .sau-mentor-float,
+  .sau-mentor-ring,
+  .sau-mentor-glow,
+  .sau-celebration-card-enter,
+  .sau-confetti-piece,
+  .sau-firework-burst,
+  .sau-firework-ring {
+    animation: none !important;
+  }
+
+  .sau-confetti-piece,
+  .sau-firework-burst,
+  .sau-firework-ring {
+    display: none !important;
+  }
+}
+
+@keyframes sauCelebrationEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sauConfettiFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.92;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--confetti-drift, 24px), 108vh, 0) rotate(var(--confetti-rot, 320deg));
+  }
+}
+
+@keyframes sauFireworkPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes sauFireworkRing {
+  0% {
+    opacity: 0;
+    transform: scale(0.18);
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+.sau-celebration-card-enter {
+  animation: sauCelebrationEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sau-confetti-piece {
+  position: absolute;
+  top: -10vh;
+  will-change: transform, opacity;
+  animation: sauConfettiFall var(--confetti-dur, 4.8s) linear var(--confetti-delay, 0s) infinite;
+}
+
+.sau-firework-burst {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: sauFireworkPulse var(--fw-dur, 2.8s) ease-out var(--fw-delay, 0s) infinite;
+}
+
+.sau-firework-ring {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: sauFireworkRing var(--fw-dur, 2.8s) ease-out var(--fw-delay, 0s) infinite;
+}
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}

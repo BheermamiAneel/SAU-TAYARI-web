@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6D1A24">
+<title>SAU Learning Insights — SAU Tayari Intelligence Dashboard</title>
+<style>
+:root {
+  --maroon: #6D1A24;
+  --maroon-dark: #7A212C;
+  --maroon-deep: #4F1118;
+  --maroon-tint: #F8EFF0;
+  --ivory: #FFF9F5;
+  --surface: #FFFFFF;
+  --surface-alt: #FCF6F0;
+  --gold: #F2C14E;
+  --gold-ink: #6B4A07;
+  --gold-bg: #FEF6DF;
+  --green: #166534;
+  --green-bg: #ECF7F0;
+  --green-border: #C7E3D1;
+  --ink: #1F1B1D;
+  --muted: #645A5E;
+  --border: #EAE0D6;
+  --border-soft: #F2EAE1;
+  --shadow-sm: 0 1px 3px rgba(60, 20, 25, 0.05);
+  --shadow-hero: 0 10px 28px rgba(79, 17, 24, 0.14);
+  --sidebar-w: 264px;
+  --topbar-h: 62px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --font-display: 'Fraunces', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* App Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w);
+  flex: 0 0 var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+}
+
+.sidebar-brand {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--maroon);
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.brand-text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--maroon);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-text span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drawer-close {
+  display: none;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px;
+}
+
+.nav-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 8px 10px 6px;
+  letter-spacing: 0.03em;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nav-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #3D3538;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.nav-item:hover {
+  background: var(--surface-alt);
+  color: var(--maroon);
+}
+
+.nav-item.is-active {
+  background: var(--maroon-tint);
+  border-color: #E7CED2;
+  color: var(--maroon);
+}
+
+.nav-item-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-item-count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.nav-item.is-active .nav-item-count {
+  color: var(--maroon);
+}
+
+.sidebar-footer {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface-alt);
+}
+
+.sidebar-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+.btn-print-side {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid var(--maroon);
+  background: var(--maroon);
+  color: #FFFFFF;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.btn-print-side:hover { background: var(--maroon-dark); }
+.btn-print-side:active { transform: scale(0.99); }
+
+/* Workspace */
+.workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Bar: 3 clean zones */
+.topbar {
+  height: var(--topbar-h);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.btn-back-sau {
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid #DFC6A6;
+  background: var(--ivory);
+  color: var(--maroon);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.btn-back-sau:hover {
+  background: var(--gold-bg);
+  border-color: var(--gold);
+  color: var(--maroon-deep);
+}
+
+.back-arrow-icon {
+  flex-shrink: 0;
+  transition: transform 160ms var(--ease);
+}
+
+.btn-back-sau:hover .back-arrow-icon,
+.sidebar-return-link:hover .back-arrow-icon {
+  transform: translateX(-2px);
+}
+
+.sidebar-return-wrap {
+  display: none;
+  padding: 10px 12px 2px;
+}
+
+.sidebar-return-link {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #DFC6A6;
+  background: var(--ivory);
+  color: var(--maroon);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.sidebar-return-link:hover {
+  background: var(--gold-bg);
+  border-color: var(--gold);
+  color: var(--maroon-deep);
+}
+
+.menu-btn {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  color: var(--maroon);
+  flex-shrink: 0;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.breadcrumb-root {
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.breadcrumb-sep {
+  color: #B4A7AC;
+}
+
+.breadcrumb-current {
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-search {
+  flex: 1;
+  max-width: 380px;
+  position: relative;
+}
+
+.topbar-search input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px 8px 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--ivory);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.topbar-search input:focus {
+  background: var(--surface);
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px rgba(109, 26, 36, 0.10);
+}
+
+.topbar-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+  font-size: 14px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--maroon);
+  background: var(--maroon);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background-color 160ms var(--ease);
+}
+
+.btn-primary:hover { background: var(--maroon-dark); }
+
+.btn-secondary {
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--maroon);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-alt);
+  border-color: #D7C6B9;
+}
+
+/* Main Content */
+.main-content {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 26px 26px 56px;
+  flex: 1;
+}
+
+.view-panel {
+  animation: fadePanel 180ms var(--ease);
+}
+
+@keyframes fadePanel {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .view-panel { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+/* Hero Banner */
+.hero {
+  background: linear-gradient(125deg, var(--maroon-deep) 0%, var(--maroon) 52%, var(--maroon-dark) 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 32px 34px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-hero);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  right: -110px;
+  top: -150px;
+  box-shadow: 0 0 0 32px rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+}
+
+.hero-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+  margin: 0 0 10px;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.12;
+  font-weight: 700;
+  margin: 0 0 14px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.hero h1 .highlight {
+  color: var(--gold);
+}
+
+.hero-desc {
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: #F6ECEC;
+  max-width: 660px;
+  margin: 0 0 22px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.btn-gold {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: #3E2604;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: filter 160ms var(--ease);
+}
+
+.btn-gold:hover { filter: brightness(1.04); }
+
+.btn-hero-ghost {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background-color 160ms var(--ease);
+}
+
+.btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+
+.hero-meta-line {
+  font-size: 12.5px;
+  color: #EFE2E3;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.hero-meta-line strong {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--maroon);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-card span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* Section Headers */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 30px 0 14px;
+}
+
+.section-head-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--green);
+  margin: 0 0 3px;
+}
+
+.section-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 700;
+  color: var(--maroon);
+  margin: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.section-head p {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 5px 0 0;
+}
+
+/* Cards & Grids */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+}
+
+.subject-split {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 14px;
+}
+
+.card-head h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.card-head span {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Corpus bars */
+.bar-row {
+  padding: 8px 0;
+}
+
+.bar-row + .bar-row {
+  margin-top: 4px;
+}
+
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.bar-meta strong { font-weight: 650; color: var(--ink); }
+.bar-meta span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.bar-track {
+  height: 9px;
+  border-radius: 99px;
+  background: #F1E9E0;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--maroon), #C68D2C);
+}
+
+/* Question style mix (clean hairline table-style 2x2 without card-in-card clutter) */
+.mix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mix-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.mix-item strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+
+.mix-item span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Notices — subtle perimeter border, NO thick left stripe */
+.notice-box {
+  background: var(--gold-bg);
+  border: 1px solid #EED596;
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  font-size: 12.5px;
+  color: #5C4212;
+  margin-top: 14px;
+}
+
+.notice-box.is-green {
+  background: var(--green-bg);
+  border-color: var(--green-border);
+  color: #1A4E2F;
+}
+
+.notice-box strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* Repeat Legend (Zero-pill clean inline list) */
+.legend-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.legend-item {
+  font-size: 12.5px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legend-item strong {
+  color: var(--maroon);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+/* Subject Directory Cards on Overview */
+.subject-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.subject-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.subject-card:hover {
+  border-color: var(--maroon);
+  transform: translateY(-2px);
+}
+
+.subject-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.subject-card-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.subject-card-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.subject-card-cta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* Subject Detail Header */
+.subject-hero-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+
+.subject-hero-bar h2 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 30px);
+  color: var(--maroon);
+  margin: 4px 0 4px;
+  line-height: 1.15;
+}
+
+.subject-hero-bar p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.corpus-stat {
+  text-align: right;
+  flex-shrink: 0;
+  padding-left: 16px;
+  border-left: 1px solid var(--border-soft);
+}
+
+.corpus-stat strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.corpus-stat span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* Topic Rows */
+.topic-row {
+  padding: 14px 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.topic-row:first-of-type {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.topic-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+
+.topic-head b {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.topic-head span {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-head em {
+  font-style: normal;
+  color: var(--maroon);
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.concept-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+}
+
+.concept-list li {
+  font-size: 11.5px;
+  color: #4D4447;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-soft);
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+
+/* Revision steps */
+.rev-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--border-soft);
+  font-size: 13px;
+  color: #3F373A;
+}
+
+.rev-step:first-of-type {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.rev-step b {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gold-ink);
+  flex-shrink: 0;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filter Toolbar & Segmented Controls */
+.toolbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.search-box {
+  flex: 1 1 260px;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px 9px 38px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--ivory);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.search-box input:focus {
+  background: var(--surface);
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px rgba(109, 26, 36, 0.10);
+}
+
+.search-box-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seg-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--ivory);
+  color: #4A4044;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.seg-btn:hover {
+  border-color: var(--maroon);
+  color: var(--maroon);
+}
+
+.seg-btn.is-active {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: #FFFFFF;
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-line {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* MCQ Accordion Cards */
+.mcq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mcq {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color 150ms var(--ease);
+}
+
+.mcq[open] {
+  border-color: #CFB8B0;
+}
+
+.mcq summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  min-height: 50px;
+}
+
+.mcq summary::-webkit-details-marker { display: none; }
+
+.mcq summary:hover {
+  background: #FFFDFB;
+}
+
+.qno {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 8px;
+  background: var(--maroon-tint);
+  color: var(--maroon);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.qbody {
+  flex: 1;
+  min-width: 0;
+}
+
+.qtext {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.qsub {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.mcq-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.repeat-stars {
+  font-size: 11px;
+  letter-spacing: -1px;
+}
+
+.repeat-count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--maroon);
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  color: var(--muted);
+  font-size: 12px;
+  transition: transform 160ms var(--ease);
+}
+
+.mcq[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.mcq-answer {
+  border-top: 1px solid var(--border-soft);
+  background: #FFFCFA;
+  padding: 14px 18px 16px 58px;
+}
+
+.answer-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.answer-value {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green);
+  margin: 4px 0 8px;
+}
+
+.answer-exp {
+  font-size: 13px;
+  color: #463E41;
+  margin: 0 0 8px;
+  line-height: 1.55;
+}
+
+.answer-years {
+  display: block;
+  font-size: 11.5px;
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+
+/* Empty State */
+.empty-state {
+  background: var(--surface);
+  border: 1px dashed #D8C7BA;
+  border-radius: var(--radius-md);
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--maroon);
+  margin: 0 0 6px;
+}
+
+.empty-state p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+/* Topic Analysis Grid */
+.topic-analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.topic-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topic-card-eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.topic-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 4px 0 8px;
+}
+
+.topic-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.link-btn {
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--maroon);
+  cursor: pointer;
+}
+
+.link-btn:hover { text-decoration: underline; }
+
+/* Footer */
+.site-footer {
+  margin-top: 40px;
+  background: var(--maroon);
+  color: #FAF1F1;
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.site-footer strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--gold);
+}
+
+.site-footer p {
+  font-size: 12px;
+  color: #EDD7D9;
+  margin: 4px 0 0;
+}
+
+.site-footer small {
+  font-size: 11.5px;
+  color: #EDD7D9;
+  text-align: right;
+  line-height: 1.5;
+}
+
+/* Mobile backdrop */
+.drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 10, 12, 0.45);
+  z-index: 35;
+}
+
+.drawer-backdrop.is-open {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .subject-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .subject-split, .grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+    transition: transform 200ms var(--ease);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  }
+  .sidebar.is-open {
+    transform: translateX(0);
+  }
+  .drawer-close, .menu-btn {
+    display: inline-flex;
+  }
+  .sidebar-return-wrap {
+    display: block;
+  }
+  .topbar {
+    height: 56px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .topbar-left {
+    gap: 8px;
+  }
+  .topbar-search {
+    display: none;
+  }
+  .main-content {
+    padding: 16px 14px 44px;
+  }
+  .topic-analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .topbar-left {
+    gap: 6px;
+  }
+  .menu-btn {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .btn-back-sau {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .breadcrumb {
+    font-size: 11.5px;
+    min-width: 0;
+  }
+  .breadcrumb-sep,
+  .breadcrumb-current {
+    display: none;
+  }
+  .btn-primary {
+    min-height: 36px;
+    padding: 7px 9px;
+  }
+  .btn-primary span.print-label-long {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .legend-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .subject-cards-grid { grid-template-columns: 1fr; }
+  .hero { padding: 24px 20px; }
+  .subject-hero-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .corpus-stat {
+    text-align: left;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--border-soft);
+    padding-top: 10px;
+    width: 100%;
+  }
+  .site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .site-footer small {
+    text-align: left;
+  }
+}
+
+@media (max-width: 440px) {
+  .kpi-grid { gap: 10px; }
+  .kpi-card { padding: 14px; }
+  .kpi-card strong { font-size: 24px; }
+  .mix-grid { grid-template-columns: 1fr; }
+  .legend-strip { grid-template-columns: 1fr; }
+  .mcq summary { padding: 12px; gap: 9px; align-items: flex-start; }
+  .mcq-answer { padding: 12px 14px 14px 48px; }
+  .btn-primary span.print-label-long { display: none; }
+}
+
+/* Print Stylesheet: clean study guide across all 5 subjects */
+@media print {
+  .sidebar, .topbar, .drawer-backdrop, .toolbar, .hero-actions, .print-hide {
+    display: none !important;
+  }
+  body { background: #FFFFFF; color: #000000; font-size: 11pt; }
+  .app-shell { display: block; }
+  .main-content { max-width: none; padding: 0; }
+  .view-panel.print-include { display: block !important; }
+  .view-panel.print-exclude { display: none !important; }
+  .subject-view { break-before: page; }
+  .card, .kpi-card, .mcq, .hero, .site-footer {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .hero {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border: 1px solid #CCC;
+  }
+  .hero-desc, .hero-meta-line, .hero-kicker { color: #333333 !important; }
+  .hero h1 .highlight { color: #6D1A24 !important; }
+  .site-footer {
+    background: #FFFFFF !important;
+    color: #222222 !important;
+    border: 1px solid #CCC;
+  }
+  .site-footer p, .site-footer small, .site-footer strong { color: #222222 !important; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="SAU Learning Insights Navigation">
+    <div class="sidebar-brand">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">ST</span>
+        <div class="brand-text">
+          <strong>SAU Learning Insights</strong>
+          <span>SAU Tayari · Historical Prep</span>
+        </div>
+      </div>
+      <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Close navigation menu">✕</button>
+    </div>
+
+    <div class="sidebar-return-wrap">
+      <a href="/dashboard" class="sidebar-return-link" id="drawerBackToSauBtn">
+        <svg class="back-arrow-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        <span>Back to SAU Tayari</span>
+      </a>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="nav-group-label">Dashboard</div>
+      <nav class="nav-list" id="sidebarNav">
+        <button type="button" class="nav-item is-active" data-nav="overview" aria-current="page">
+          <span class="nav-item-main">Overview</span>
+          <span class="nav-item-count">~698</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="topic-analysis">
+          <span class="nav-item-main">Topic Analysis</span>
+          <span class="nav-item-count">22</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="mcq-explorer">
+          <span class="nav-item-main">MCQ Explorer</span>
+          <span class="nav-item-count">89</span>
+        </button>
+
+        <div class="nav-group-label" style="margin-top: 10px;">Subjects</div>
+        <button type="button" class="nav-item" data-nav="bio">
+          <span class="nav-item-main">🧬 Biology</span>
+          <span class="nav-item-count">14</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="chem">
+          <span class="nav-item-main">⚗️ Chemistry</span>
+          <span class="nav-item-count">20</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="phys">
+          <span class="nav-item-main">⚡ Physics</span>
+          <span class="nav-item-count">20</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="eng">
+          <span class="nav-item-main">📘 English</span>
+          <span class="nav-item-count">20</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="gk">
+          <span class="nav-item-main">🌍 General Knowledge</span>
+          <span class="nav-item-count">15</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <p class="sidebar-meta">Standalone study guide · Zero network or database calls required.</p>
+      <button type="button" class="btn-print-side" data-action="print">Print Study Guide</button>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="menu-btn" id="openDrawerBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <a href="/dashboard" class="btn-back-sau" id="topbarBackToSauBtn">
+          <svg class="back-arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Back to SAU Tayari</span>
+        </a>
+        <div class="breadcrumb">
+          <span class="breadcrumb-root">SAU Learning Insights</span>
+          <span class="breadcrumb-sep" aria-hidden="true">/</span>
+          <span class="breadcrumb-current" id="breadcrumbCurrent">Overview</span>
+        </div>
+      </div>
+
+      <div class="topbar-search">
+        <span class="topbar-search-icon" aria-hidden="true">⌕</span>
+        <input type="search" id="globalSearch" placeholder="Search all 89 MCQs, answers, or years…" aria-label="Search all 89 MCQs, answers, or years">
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-primary" id="topPrintBtn" data-action="print" aria-label="Print Study Guide">
+          <span aria-hidden="true">⎙</span>
+          <span class="print-label-long">Print Guide</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content" id="mainContent">
+      <!-- OVERVIEW VIEW -->
+      <section class="view-panel print-include" id="view-overview" data-view="overview">
+        <div class="hero">
+          <div class="hero-content">
+            <p class="hero-kicker">Sindh Agriculture University · Tandojam · Independent Student Prep</p>
+            <h1>Your SAU Entry Test,<br><span class="highlight">Decoded by Evidence.</span></h1>
+            <p class="hero-desc">A premium revision dashboard built from the uploaded past-paper intelligence report, the 142-MCQ repeat compilation, and available full-paper extracts. Explore subject trends, high-frequency topics and important questions with traceable repeat-year tags.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn-gold" data-nav="topic-analysis">Explore Topic Analysis →</button>
+              <button type="button" class="btn-hero-ghost" data-nav="mcq-explorer">Open MCQ Explorer (89)</button>
+            </div>
+            <p class="hero-meta-line">
+              <span><strong>2008–2023/24</strong> historical window</span>
+              <span aria-hidden="true">·</span>
+              <span><strong>~698</strong> deduplicated paper MCQs</span>
+              <span aria-hidden="true">·</span>
+              <span><strong>142</strong> curated repeat-compilation MCQs</span>
+              <span aria-hidden="true">·</span>
+              <span><strong>5</strong> subject areas</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><strong>20</strong><span>uploaded files analysed in report</span></div>
+          <div class="kpi-card"><strong>1,053</strong><span>raw past-paper MCQ instances</span></div>
+          <div class="kpi-card"><strong>~698</strong><span>deduplicated historical MCQs</span></div>
+          <div class="kpi-card"><strong>60–65%</strong><span>direct factual / textbook recall estimate</span></div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <p class="section-head-kicker">THE DATA STORY</p>
+            <h2>What the past papers tell us</h2>
+            <p>Corpus proportions are historical extraction totals—not a promise of the next paper's exact allocation.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Historical corpus by subject</h3>
+              <span>~698 unique MCQs</span>
+            </div>
+            <div id="overviewCorpusBars"></div>
+            <div class="notice-box">
+              <strong>How to read this chart</strong>
+              Older partial extracts omit some subject sections. Therefore these corpus shares differ from the allocation in a complete 100-question paper.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Observed question style</h3>
+              <span>Provisional report estimate</span>
+            </div>
+            <div class="mix-grid">
+              <div class="mix-item"><strong>60–65%</strong><span>Direct factual, definitions and textbook recall</span></div>
+              <div class="mix-item"><strong>25–35%</strong><span>Core concepts and application</span></div>
+              <div class="mix-item"><strong>55–60%</strong><span>Easy difficulty estimate</span></div>
+              <div class="mix-item"><strong>8–12%</strong><span>Difficult / multi-step estimate</span></div>
+            </div>
+            <div class="notice-box is-green">
+              <strong>Preparation implication</strong>
+              Secure the facts, definitions, units, vocabulary and regional GK first; then practise concept discrimination and short calculations.
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <p class="section-head-kicker">REPEAT TAG KEY</p>
+            <h2>Verified repeat labels</h2>
+            <p>Stars represent distinct paper years listed for that question in the 142-MCQ compilation.</p>
+          </div>
+        </div>
+
+        <div class="legend-strip">
+          <div class="legend-item"><strong>⭐⭐⭐⭐</strong><span>4 distinct paper years</span></div>
+          <div class="legend-item"><strong>⭐⭐⭐</strong><span>3 distinct paper years</span></div>
+          <div class="legend-item"><strong>⭐⭐</strong><span>2 distinct paper years</span></div>
+          <div class="legend-item"><strong>⭐</strong><span>1 listed paper year</span></div>
+        </div>
+
+        <div class="notice-box">
+          <strong>Important evidence distinction</strong>
+          “Repeat-verified” means the named compilation explicitly lists those years. It is not an independent scan-by-scan verification of every original paper. The master report is provisional: it notes missing sessions, partial extracts, OCR issues and incomplete historical answer keys. No tag guarantees appearance in a future test.
+        </div>
+
+        <div class="section-head">
+          <div>
+            <p class="section-head-kicker">REVISION NAVIGATION</p>
+            <h2>Choose a subject to begin</h2>
+            <p>Each section includes topic-frequency charts, key concepts and MCQs with explanations.</p>
+          </div>
+        </div>
+
+        <div class="subject-cards-grid" id="overviewSubjectCards"></div>
+      </section>
+
+      <!-- SUBJECT VIEWS (mounted once on demand or on print) -->
+      <section class="view-panel subject-view print-include" id="view-bio" data-view="bio" hidden></section>
+      <section class="view-panel subject-view print-include" id="view-chem" data-view="chem" hidden></section>
+      <section class="view-panel subject-view print-include" id="view-phys" data-view="phys" hidden></section>
+      <section class="view-panel subject-view print-include" id="view-eng" data-view="eng" hidden></section>
+      <section class="view-panel subject-view print-include" id="view-gk" data-view="gk" hidden></section>
+
+      <!-- TOPIC ANALYSIS VIEW -->
+      <section class="view-panel print-exclude" id="view-topic-analysis" data-view="topic-analysis" hidden></section>
+
+      <!-- UNIFIED MCQ EXPLORER VIEW -->
+      <section class="view-panel print-exclude" id="view-mcq-explorer" data-view="mcq-explorer" hidden></section>
+
+      <footer class="site-footer">
+        <div>
+          <strong>SAU Learning Insights · SAU Tayari</strong>
+          <p>Independent student preparation resource · Evidence-based practice, not an official SAU publication.</p>
+        </div>
+        <small>Source basis: uploaded Master SAU Intelligence Report (provisional),<br>SAU 142-MCQ compilation, and included past-paper extracts.<br>Review official university notices separately.</small>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script id="sau-learning-insights-data" type="application/json">{"featureName":"SAU Learning Insights","brandName":"SAU Tayari","tagline":"PREPARE SMART. ACHIEVE MORE.","hero":{"kicker":"Sindh Agriculture University · Tandojam · Independent Student Prep","titleLead":"Your SAU Entry Test,","titleHighlight":"Decoded by Evidence.","description":"A premium revision dashboard built from the uploaded past-paper intelligence report, the 142-MCQ repeat compilation, and available full-paper extracts. Explore subject trends, high-frequency topics and important questions with traceable repeat-year tags.","meta":["2008–2023/24 historical window","~698 deduplicated paper MCQs","142 curated repeat-compilation MCQs","5 subject areas"]},"metrics":[{"value":"20","label":"uploaded files analysed in report"},{"value":"1,053","label":"raw past-paper MCQ instances"},{"value":"~698","label":"deduplicated historical MCQs"},{"value":"60–65%","label":"direct factual / textbook recall estimate"}],"corpusBreakdown":[{"id":"chem","name":"Chemistry","stats":"183 MCQs · 26.2%","width":100,"color":"#6D1A24"},{"id":"phys","name":"Physics","stats":"176 MCQs · 25.2%","width":96.2,"color":"#D4A024"},{"id":"eng","name":"English","stats":"138 MCQs · 19.8%","width":75.6,"color":"#166534"},{"id":"bio","name":"Biology","stats":"121 MCQs · 17.3%","width":66,"color":"#9E4742"},{"id":"gk","name":"General Knowledge","stats":"70 MCQs · 10.0%","width":38.2,"color":"#3B6682"}],"questionStyle":[{"value":"60–65%","label":"Direct factual, definitions and textbook recall"},{"value":"25–35%","label":"Core concepts and application"},{"value":"55–60%","label":"Easy difficulty estimate"},{"value":"8–12%","label":"Difficult / multi-step estimate"}],"notices":{"chartRead":{"title":"How to read this chart","body":"Older partial extracts omit some subject sections. Therefore these corpus shares differ from the allocation in a complete 100-question paper."},"prepImplication":{"title":"Preparation implication","body":"Secure the facts, definitions, units, vocabulary and regional GK first; then practise concept discrimination and short calculations."},"evidenceDistinction":{"title":"Important evidence distinction","body":"“Repeat-verified” means the named compilation explicitly lists those years. It is not an independent scan-by-scan verification of every original paper. The master report is provisional: it notes missing sessions, partial extracts, OCR issues and incomplete historical answer keys. No tag guarantees appearance in a future test."},"subjectEvidenceNote":{"title":"Evidence note","body":"Topic counts are approximate frequencies from the provisional report. Repeat stars beside individual MCQs come from the separate 142-MCQ compilation's listed paper years."}},"repeatLegend":[{"stars":"⭐⭐⭐⭐","label":"4 distinct paper years"},{"stars":"⭐⭐⭐","label":"3 distinct paper years"},{"stars":"⭐⭐","label":"2 distinct paper years"},{"stars":"⭐","label":"1 listed paper year"}],"revisionSteps":[{"num":"01","text":"Master all ⭐⭐⭐ and ⭐⭐⭐⭐ facts first."},{"num":"02","text":"Revise the five largest topic clusters shown in the chart."},{"num":"03","text":"Attempt the MCQs below, then explain why each distractor is wrong."}],"subjects":[{"id":"bio","label":"Biology","icon":"🧬","heading":"🧬 Biology","accent":"#9E4742","corpusShare":"17.3%","subtitle":"Corpus topic distribution + past-paper MCQs with traceable repeat tags.","corpusCount":"121","corpusUnit":"deduplicated corpus MCQs","topics":[{"name":"Plant biology, taxonomy & crop botany","countText":"28 MCQs","countNum":28,"percent":"23.1%","percentNum":23.1,"barWidth":100,"bullets":["Scientific names and crop names","Monocot vs dicot","Angiosperms and carpel","Phototropism / geotropism","Phloem translocation","C4 photosynthesis","Fungicides"]},{"name":"Cell biology, organelles & biomolecules","countText":"24 MCQs","countNum":24,"percent":"19.8%","percentNum":19.8,"barWidth":85.7,"bullets":["Ribosomes: protein synthesis","Mitochondria and prokaryotes","Vacuole and lysosomes","Active transport","Cell as basic unit","Chromosomes, carbohydrates, lipids and enzymes"]},{"name":"Animal diversity, respiration & physiology","countText":"22 MCQs","countNum":22,"percent":"18.2%","percentNum":18.2,"barWidth":78.8,"bullets":["Aquatic arthropods: gills","Fish excretion: kidneys","Bird gizzard","Carnivore canines","Cranial and spinal nerves","Digestion, bile and pancreas"]},{"name":"Microbiology, pathology & immunity","countText":"19 MCQs","countNum":19,"percent":"15.7%","percentNum":15.7,"barWidth":68,"bullets":["Virology, mycology and bacteriology","Yeast fermentation","Polio vaccination","Active vs passive immunity","HIV transmission facts","Malaria: Plasmodium"]},{"name":"Ecology, biodiversity & evolution","countText":"16 MCQs","countNum":16,"percent":"13.2%","percentNum":13.2,"barWidth":57.1,"bullets":["Thar Desert ecosystem","Biotic components","Freshwater vs marine biology","Darwin evidence","Sericulture"]}],"mcqs":[{"qno":"01","qtext":"All of the following are branches of biology EXCEPT:","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"Mineralogy / Hydrology","explanation":"Biology studies living organisms; mineralogy and hydrology are earth-science fields.","years":"Source compilation lists: 2021–22 · 2022–23 · 2023–24","searchRaw":"all of the following are branches of biology except: mineralogy / hydrology 2021–22 · 2022–23 · 2023–24"},{"qno":"02","qtext":"Aquatic arthropods generally respire through:","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"Gills","explanation":"Many aquatic crustaceans exchange gases using gills.","years":"Source compilation lists: 2021–22 · 2022–23 · 2023–24","searchRaw":"aquatic arthropods generally respire through: gills 2021–22 · 2022–23 · 2023–24"},{"qno":"03","qtext":"All of the following are dicotyledons EXCEPT:","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"Wheat / Maize","explanation":"Wheat and maize are monocots; gram, cotton and mango are dicots.","years":"Source compilation lists: 2021–22 · 2022–23 · 2023–24","searchRaw":"all of the following are dicotyledons except: wheat / maize 2021–22 · 2022–23 · 2023–24"},{"qno":"04","qtext":"Pathogenic fungi damaging crops are controlled by:","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"Fungicides","explanation":"Fungicides target fungi; insecticides target insects and herbicides target weeds.","years":"Source compilation lists: 2021–22 · 2022–23 · 2023–24","searchRaw":"pathogenic fungi damaging crops are controlled by: fungicides 2021–22 · 2022–23 · 2023–24"},{"qno":"05","qtext":"Deficiency of vitamin A may cause:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Night blindness","explanation":"Vitamin A is needed for normal vision, especially in dim light.","years":"Source compilation lists: 2018–19 · 2021–22","searchRaw":"deficiency of vitamin a may cause: night blindness 2018–19 · 2021–22"},{"qno":"06","qtext":"Phototropism is a plant response to:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Light","explanation":"Photo = light; shoots commonly bend toward a light source.","years":"Source compilation lists: 2018–19 · 2021–22","searchRaw":"phototropism is a plant response to: light 2018–19 · 2021–22"},{"qno":"07","qtext":"Geotropism is a plant response to:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Gravity","explanation":"Roots typically show positive gravitropism.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"geotropism is a plant response to: gravity 2022–23 · 2023–24"},{"qno":"08","qtext":"Downward translocation of food in plants mainly occurs through:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Phloem","explanation":"Phloem transports sugars from source to sink; xylem mainly transports water and minerals.","years":"Source compilation lists: 2018–19 · 2021–22","searchRaw":"downward translocation of food in plants mainly occurs through: phloem 2018–19 · 2021–22"},{"qno":"09","qtext":"The scientific name Triticum aestivum refers to:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Wheat","explanation":"Triticum aestivum is bread wheat.","years":"Source compilation lists: 2021–22 · 2022–23","searchRaw":"the scientific name triticum aestivum refers to: wheat 2021–22 · 2022–23"},{"qno":"10","qtext":"The centre of protein synthesis in a cell is:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Ribosome","explanation":"Ribosomes translate mRNA into polypeptides.","years":"Source compilation lists: 2018–19","searchRaw":"the centre of protein synthesis in a cell is: ribosome 2018–19"},{"qno":"11","qtext":"The basic structural and functional unit of life is:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Cell","explanation":"Cells are the smallest units capable of carrying out life processes.","years":"Source compilation lists: 2021–22","searchRaw":"the basic structural and functional unit of life is: cell 2021–22"},{"qno":"12","qtext":"Bile is produced by the:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Liver","explanation":"The liver produces bile; the gallbladder stores and concentrates it.","years":"Source compilation lists: 2022–23","searchRaw":"bile is produced by the: liver 2022–23"},{"qno":"13","qtext":"Vaccines usually produce which type of immunity?","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Artificially induced active immunity","explanation":"Vaccination stimulates the person's immune system to build its own response.","years":"Source compilation lists: 2021–22 · 2023–24","searchRaw":"vaccines usually produce which type of immunity? artificially induced active immunity 2021–22 · 2023–24"},{"qno":"14","qtext":"HIV is transmitted through specific infected body fluids and routes—not identity or orientation.","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"Specific exposure to infected blood / certain body fluids","explanation":"The old compilation's keyed wording is inaccurate and stigmatizing. The repeat count records the listed question history, not validation of its old answer.","years":"Source compilation lists: 2021–22 · 2022–23 · 2023–24","searchRaw":"hiv is transmitted through specific infected body fluids and routes—not identity or orientation. specific exposure to infected blood / certain body fluids 2021–22 · 2022–23 · 2023–24"}]},{"id":"chem","label":"Chemistry","icon":"⚗️","heading":"⚗️ Chemistry","accent":"#6D1A24","corpusShare":"26.2%","subtitle":"Corpus topic distribution + past-paper MCQs with traceable repeat tags.","corpusCount":"183","corpusUnit":"deduplicated corpus MCQs","topics":[{"name":"Atomic structure, periodicity & bonding","countText":"42 MCQs","countNum":42,"percent":"23.0%","percentNum":23,"barWidth":100,"bullets":["Neutron: James Chadwick","Isotopes share proton number","5th period: 18 elements","Noble gases and zero valency","Transition elements","Ionic vs covalent bonding","Symbols and valencies"]},{"name":"States of matter, kinetic theory & gas laws","countText":"36 MCQs","countNum":36,"percent":"19.7%","percentNum":19.7,"barWidth":85.7,"bullets":["Diffusion of scent","Evaporation and cooling","Charles' and Boyle's laws","Ideal vs real gases","Absolute zero"]},{"name":"Industrial, applied & environmental chemistry","countText":"34 MCQs","countNum":34,"percent":"18.6%","percentNum":18.6,"barWidth":80.9,"bullets":["Urea and DAP fertilizers","NaOH: caustic soda","NaHCO₃: baking soda","Potash alum and water purification","Primary pollutants: SO₂, NO₂, CO","Potassium storage concept"]},{"name":"Stoichiometry, solutions & equilibrium","countText":"31 MCQs","countNum":31,"percent":"16.9%","percentNum":16.9,"barWidth":73.5,"bullets":["Molar mass of water","Molarity","Pure water concentration","Osmosis and isotonic solutions","Temporary hardness","pH and anode oxidation"]},{"name":"Organic chemistry & macromolecules","countText":"21 MCQs","countNum":21,"percent":"11.5%","percentNum":11.5,"barWidth":50,"bullets":["Organic compounds and solubility","Benzene ring","Functional groups","Esterification","Polymers and vitamins"]}],"mcqs":[{"qno":"01","qtext":"Which is a synthetic chemical fertilizer?","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"Urea / DAP","explanation":"Urea supplies nitrogen; DAP supplies nitrogen and phosphorus.","years":"Source compilation lists: 2018–19 · 2022–23 · 2023–24","searchRaw":"which is a synthetic chemical fertilizer? urea / dap 2018–19 · 2022–23 · 2023–24"},{"qno":"02","qtext":"The symbol of gold is:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Au","explanation":"Au comes from the Latin name aurum.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"the symbol of gold is: au 2022–23 · 2023–24"},{"qno":"03","qtext":"Which is NOT a noble gas?","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Rayon","explanation":"Argon, radon and neon are noble gases; rayon is a manufactured fibre.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"which is not a noble gas? rayon 2022–23 · 2023–24"},{"qno":"04","qtext":"Spreading of fragrance in air is due to:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Diffusion","explanation":"Particles move from higher to lower concentration.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"spreading of fragrance in air is due to: diffusion 2022–23 · 2023–24"},{"qno":"05","qtext":"The most widely used nitrogenous fertilizer in Pakistan (as asked) is:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Urea","explanation":"Urea is a concentrated nitrogen fertilizer.","years":"Source compilation lists: 2018–19 · 2022–23","searchRaw":"the most widely used nitrogenous fertilizer in pakistan (as asked) is: urea 2018–19 · 2022–23"},{"qno":"06","qtext":"Which of the following is monoatomic?","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Neon","explanation":"Noble gases commonly exist as single atoms.","years":"Source compilation lists: 2018–19 · 2022–23","searchRaw":"which of the following is monoatomic? neon 2018–19 · 2022–23"},{"qno":"07","qtext":"Examples of primary pollutants include SO₂, NO₂ and CO. Choose:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"All of these","explanation":"These pollutants can be emitted directly from sources.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"examples of primary pollutants include so₂, no₂ and co. choose: all of these 2022–23 · 2023–24"},{"qno":"08","qtext":"Molar mass of water (H₂O) is approximately:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"18.02 g/mol","explanation":"2(1.008) + 16.00 ≈ 18.02 g/mol.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"molar mass of water (h₂o) is approximately: 18.02 g/mol 2022–23 · 2023–24"},{"qno":"09","qtext":"How many elements are in the fifth period?","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"18","explanation":"The fifth period runs from rubidium to xenon: 18 elements.","years":"Source compilation lists: 2009–10 · 2022–23","searchRaw":"how many elements are in the fifth period? 18 2009–10 · 2022–23"},{"qno":"10","qtext":"Organic compounds are commonly insoluble in:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Water","explanation":"Many organic compounds are non-polar and dissolve better in organic solvents.","years":"Source compilation lists: 2018–19 · 2022–23","searchRaw":"organic compounds are commonly insoluble in: water 2018–19 · 2022–23"},{"qno":"11","qtext":"Zero valency is typical of:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Noble gases (e.g. Kr)","explanation":"Their outer electron shells are filled.","years":"Source compilation lists: 2009–10 · 2018–19","searchRaw":"zero valency is typical of: noble gases (e.g. kr) 2009–10 · 2018–19"},{"qno":"12","qtext":"Common name of sodium hydroxide (NaOH):","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Caustic soda","explanation":"Do not confuse it with baking soda, NaHCO₃.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"common name of sodium hydroxide (naoh): caustic soda 2022–23 · 2023–24"},{"qno":"13","qtext":"Valency of carbon is commonly:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"4","explanation":"Carbon is tetravalent in many common compounds.","years":"Source compilation lists: 2022–23","searchRaw":"valency of carbon is commonly: 4 2022–23"},{"qno":"14","qtext":"Common name of sodium bicarbonate (NaHCO₃):","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Baking soda","explanation":"Washing soda is Na₂CO₃·10H₂O.","years":"Source compilation lists: 2022–23","searchRaw":"common name of sodium bicarbonate (nahco₃): baking soda 2022–23"},{"qno":"15","qtext":"An endothermic reaction is one in which heat is:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Absorbed","explanation":"Endothermic means heat enters the system.","years":"Source compilation lists: 2022–23","searchRaw":"an endothermic reaction is one in which heat is: absorbed 2022–23"},{"qno":"16","qtext":"A solution with [H⁺] = 1 × 10⁻⁷ M at 25°C is:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Neutral (pH 7)","explanation":"At 25°C, pH = −log₁₀[H⁺].","years":"Source compilation lists: 2022–23","searchRaw":"a solution with [h⁺] = 1 × 10⁻⁷ m at 25°c is: neutral (ph 7) 2022–23"},{"qno":"17","qtext":"Isotopes of an element have the same number of:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Protons","explanation":"They differ in neutron number.","years":"Source compilation lists: 2022–23","searchRaw":"isotopes of an element have the same number of: protons 2022–23"},{"qno":"18","qtext":"A bond formed by transfer of electrons is:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Ionic","explanation":"Electron transfer forms oppositely charged ions.","years":"Source compilation lists: 2022–23","searchRaw":"a bond formed by transfer of electrons is: ionic 2022–23"},{"qno":"19","qtext":"Chemical symbol of mercury:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Hg","explanation":"Hg comes from the Latin hydrargyrum.","years":"Source compilation lists: 2023–24","searchRaw":"chemical symbol of mercury: hg 2023–24"},{"qno":"20","qtext":"Moles of solute per litre of solution is:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Molarity","explanation":"Molarity = moles of solute / litres of solution.","years":"Source compilation lists: 2023–24","searchRaw":"moles of solute per litre of solution is: molarity 2023–24"}]},{"id":"phys","label":"Physics","icon":"⚡","heading":"⚡ Physics","accent":"#B98515","corpusShare":"25.2%","subtitle":"Corpus topic distribution + past-paper MCQs with traceable repeat tags.","corpusCount":"176","corpusUnit":"deduplicated corpus MCQs","topics":[{"name":"Units, measurements, vectors & mechanics","countText":"46 MCQs","countNum":46,"percent":"26.1%","percentNum":26.1,"barWidth":100,"bullets":["Velocity SI unit: m/s","1 horsepower ≈ 746 W","Uniform velocity graph","Newton's first law / inertia","Centripetal force","Static equilibrium","Momentum, work and power"]},{"name":"Waves, sound & optics","countText":"38 MCQs","countNum":38,"percent":"21.6%","percentNum":21.6,"barWidth":82.8,"bullets":["Frequency: hertz","Mechanical vs electromagnetic waves","Longitudinal waves cannot be polarized","Prism dispersion and refraction","Blue sky scattering","Convex driving mirrors","Lens power: dioptre"]},{"name":"Thermal physics & fluid mechanics","countText":"33 MCQs","countNum":33,"percent":"18.8%","percentNum":18.8,"barWidth":72,"bullets":["Ideal gas law PV = nRT","0°C = 273.15 K","−40°C = −40°F","First law: energy conservation","Adiabatic / isochoric processes","Viscosity and barometer"]},{"name":"Electricity, magnetism & electronics","countText":"28 MCQs","countNum":28,"percent":"15.9%","percentNum":15.9,"barWidth":60.9,"bullets":["Resistance: ohm","Wheatstone bridge","Inductance: henry","Transformer and AC voltage","Galvanometer / ammeter / voltmeter","Semiconductors, diode, LED and transistor"]},{"name":"Atomic & nuclear physics","countText":"14 MCQs","countNum":14,"percent":"8.0%","percentNum":8,"barWidth":30.7,"bullets":["Gamma rays: high penetration","Curie: radioactivity unit (historical)","Neutron and proton mass","Uranium-235 fission"]}],"mcqs":[{"qno":"01","qtext":"The SI unit of velocity is:","stars":"⭐⭐⭐⭐","repeatLabel":"4×","repeatCount":4,"answer":"m/s","explanation":"Velocity = displacement / time.","years":"Source compilation lists: 2009–10 · 2021–22 · 2022–23 · 2023–24","searchRaw":"the si unit of velocity is: m/s 2009–10 · 2021–22 · 2022–23 · 2023–24"},{"qno":"02","qtext":"The ideal gas law is:","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"PV = nRT","explanation":"P is pressure, V volume, n moles, R gas constant, T kelvin temperature.","years":"Source compilation lists: 2021–22 · 2022–23 · 2023–24","searchRaw":"the ideal gas law is: pv = nrt 2021–22 · 2022–23 · 2023–24"},{"qno":"03","qtext":"One horsepower is approximately:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"746 W","explanation":"This is the commonly used mechanical horsepower conversion.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"one horsepower is approximately: 746 w 2022–23 · 2023–24"},{"qno":"04","qtext":"The Moon's gravitational pull contributes to:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Ocean tides","explanation":"Lunar and solar gravity drive tides.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"the moon's gravitational pull contributes to: ocean tides 2022–23 · 2023–24"},{"qno":"05","qtext":"Newton's first law is also called the law of:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Inertia","explanation":"An object maintains its state unless acted on by a net external force.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"newton's first law is also called the law of: inertia 2022–23 · 2023–24"},{"qno":"06","qtext":"For uniform velocity, the distance-time graph is a:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Straight line","explanation":"Its slope is constant.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"for uniform velocity, the distance-time graph is a: straight line 2022–23 · 2023–24"},{"qno":"07","qtext":"Resistance is measured in:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Ohms","explanation":"The symbol is Ω.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"resistance is measured in: ohms 2022–23 · 2023–24"},{"qno":"08","qtext":"A Wheatstone bridge is used to determine:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Resistance","explanation":"It compares resistances in a bridge circuit.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"a wheatstone bridge is used to determine: resistance 2022–23 · 2023–24"},{"qno":"09","qtext":"The neutron mass is nearly the same as that of a:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Proton","explanation":"Both are close to 1 atomic mass unit.","years":"Source compilation lists: 2021–22 · 2023–24","searchRaw":"the neutron mass is nearly the same as that of a: proton 2021–22 · 2023–24"},{"qno":"10","qtext":"In a neutral atom, number of protons equals number of:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Electrons","explanation":"Equal positive and negative charges give electrical neutrality.","years":"Source compilation lists: 2018–19 · 2021–22","searchRaw":"in a neutral atom, number of protons equals number of: electrons 2018–19 · 2021–22"},{"qno":"11","qtext":"The first law of thermodynamics expresses conservation of:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Energy","explanation":"Energy is conserved; heat and work change internal energy.","years":"Source compilation lists: 2018–19 · 2021–22","searchRaw":"the first law of thermodynamics expresses conservation of: energy 2018–19 · 2021–22"},{"qno":"12","qtext":"The SI unit of frequency is:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Hertz (Hz)","explanation":"One hertz is one cycle per second.","years":"Source compilation lists: 2018–19 · 2022–23","searchRaw":"the si unit of frequency is: hertz (hz) 2018–19 · 2022–23"},{"qno":"13","qtext":"Convex driving mirrors are used because they provide:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"A wider field of view","explanation":"They form diminished upright images and show more area.","years":"Source compilation lists: 2021–22 · 2022–23","searchRaw":"convex driving mirrors are used because they provide: a wider field of view 2021–22 · 2022–23"},{"qno":"14","qtext":"A book resting on a horizontal table is in:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Static equilibrium","explanation":"Net force and net torque are zero.","years":"Source compilation lists: 2021–22 · 2022–23","searchRaw":"a book resting on a horizontal table is in: static equilibrium 2021–22 · 2022–23"},{"qno":"15","qtext":"A force directed toward the centre of circular motion is:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Centripetal force","explanation":"Centripetal means centre-seeking.","years":"Source compilation lists: 2021–22 · 2022–23","searchRaw":"a force directed toward the centre of circular motion is: centripetal force 2021–22 · 2022–23"},{"qno":"16","qtext":"The SI unit of work is:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Joule (N·m)","explanation":"Work = force × displacement in the force direction.","years":"Source compilation lists: 2022–23","searchRaw":"the si unit of work is: joule (n·m) 2022–23"},{"qno":"17","qtext":"Which radiation has the greatest penetrating power among alpha, beta and gamma?","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Gamma rays","explanation":"Gamma radiation is highly penetrating compared with alpha and beta.","years":"Source compilation lists: 2023–24","searchRaw":"which radiation has the greatest penetrating power among alpha, beta and gamma? gamma rays 2023–24"},{"qno":"18","qtext":"Which is NOT an electromagnetic wave?","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Sound","explanation":"Sound is a mechanical wave and needs a medium.","years":"Source compilation lists: 2023–24","searchRaw":"which is not an electromagnetic wave? sound 2023–24"},{"qno":"19","qtext":"The power of a lens is measured in:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Dioptre","explanation":"Lens power in dioptres = 1 / focal length in metres.","years":"Source compilation lists: 2023–24","searchRaw":"the power of a lens is measured in: dioptre 2023–24"},{"qno":"20","qtext":"0°C on the Kelvin scale is:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"273.15 K","explanation":"K = °C + 273.15.","years":"Source compilation lists: 2021–22","searchRaw":"0°c on the kelvin scale is: 273.15 k 2021–22"}]},{"id":"eng","label":"English","icon":"📘","heading":"📘 English","accent":"#166534","corpusShare":"19.8%","subtitle":"Corpus topic distribution + past-paper MCQs with traceable repeat tags.","corpusCount":"138","corpusUnit":"deduplicated corpus MCQs","topics":[{"name":"Vocabulary: synonyms, antonyms & substitutes","countText":"44 MCQs","countNum":44,"percent":"31.9%","percentNum":31.9,"barWidth":100,"bullets":["Abolish = end","Spate = flood","Hybrid = crossbred","Dubious = uncertain","Aggregate = sum","Brackish = salty","Cite = quote","Brawl = fight","Acknowledge = recognize","Antonym pairs"]},{"name":"Spelling & verbal analogies","countText":"35 MCQs","countNum":35,"percent":"25.4%","percentNum":25.4,"barWidth":79.6,"bullets":["Exclamation","Glance","Lieutenant","Psychology","Superintendent","Colonel","Committee","Light year : Distance","Fish : Aquarium","Scientist : Laboratory"]},{"name":"Grammar, subject–verb agreement & errors","countText":"31 MCQs","countNum":31,"percent":"22.5%","percentNum":22.5,"barWidth":70.5,"bullets":["Neither…nor agreement","One of the primary causes","Subjunctive forms","Causative make","Articles","Tense","Active / passive voice","Direct / indirect speech"]},{"name":"Prepositions, phrasal verbs & idioms","countText":"28 MCQs","countNum":28,"percent":"20.3%","percentNum":20.3,"barWidth":63.6,"bullets":["Confident of success","Died of malaria","Fighting for freedom","Prefer writing to reading","Turn a deaf ear to","Look into an application"]}],"mcqs":[{"qno":"01","qtext":"The teacher ___ disciplined the students.","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Firmly","explanation":"An adverb modifies the verb disciplined.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"the teacher ___ disciplined the students. firmly 2022–23 · 2023–24"},{"qno":"02","qtext":"A precis is usually about what fraction of the original text?","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"One-third","explanation":"A precis is a concise summary preserving the main ideas.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"a precis is usually about what fraction of the original text? one-third 2022–23 · 2023–24"},{"qno":"03","qtext":"I prefer writing to ___.","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Reading","explanation":"Parallel structure: prefer X to Y; use the -ing form for both.","years":"Source compilation lists: 2021–22 · 2022–23","searchRaw":"i prefer writing to ___. reading 2021–22 · 2022–23"},{"qno":"04","qtext":"Correct phrase: turned a deaf ear __ your request.","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"To","explanation":"The idiom is 'turn a deaf ear to'.","years":"Source compilation lists: 2021–22","searchRaw":"correct phrase: turned a deaf ear __ your request. to 2021–22"},{"qno":"05","qtext":"Neither Shazia nor her friends ___ able to attend.","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Were","explanation":"With neither…nor, the verb commonly agrees with the nearer subject.","years":"Source compilation lists: 2021–22","searchRaw":"neither shazia nor her friends ___ able to attend. were 2021–22"},{"qno":"06","qtext":"Correct sentence: ___ heavy rainfall yesterday.","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"There was","explanation":"Rainfall is uncountable; use 'there was heavy rainfall'.","years":"Source compilation lists: 2022–23","searchRaw":"correct sentence: ___ heavy rainfall yesterday. there was 2022–23"},{"qno":"07","qtext":"Students fail to score well ___ examinations.","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"In","explanation":"The conventional collocation is 'in examinations'.","years":"Source compilation lists: 2022–23","searchRaw":"students fail to score well ___ examinations. in 2022–23"},{"qno":"08","qtext":"Correct spelling:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Psychology","explanation":"Remember the silent initial 'p'.","years":"Source compilation lists: 2021–22","searchRaw":"correct spelling: psychology 2021–22"},{"qno":"09","qtext":"Correct spelling:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Lieutenant","explanation":"Memorize the standard spelling.","years":"Source compilation lists: 2021–22","searchRaw":"correct spelling: lieutenant 2021–22"},{"qno":"10","qtext":"Correct spelling:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Superintendent","explanation":"Watch the sequence 'tendent'.","years":"Source compilation lists: 2022–23","searchRaw":"correct spelling: superintendent 2022–23"},{"qno":"11","qtext":"Correct spelling:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Colonel","explanation":"Spelling differs from its pronunciation.","years":"Source compilation lists: 2022–23","searchRaw":"correct spelling: colonel 2022–23"},{"qno":"12","qtext":"Correct spelling:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Committee","explanation":"Double m and double t.","years":"Source compilation lists: 2023–24","searchRaw":"correct spelling: committee 2023–24"},{"qno":"13","qtext":"Aslam crossed ___ Atlantic Ocean many times.","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"The","explanation":"Use 'the' with names of oceans.","years":"Source compilation lists: 2022–23","searchRaw":"aslam crossed ___ atlantic ocean many times. the 2022–23"},{"qno":"14","qtext":"Synonym of dubious:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Uncertain","explanation":"Dubious means doubtful or uncertain.","years":"Source compilation lists: 2021–22","searchRaw":"synonym of dubious: uncertain 2021–22"},{"qno":"15","qtext":"Synonym of aggregate:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Sum","explanation":"Aggregate can mean total or sum.","years":"Source compilation lists: 2021–22","searchRaw":"synonym of aggregate: sum 2021–22"},{"qno":"16","qtext":"Synonym of brackish:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Slightly salty","explanation":"Brackish water contains some salt, less than seawater.","years":"Source compilation lists: 2022–23","searchRaw":"synonym of brackish: slightly salty 2022–23"},{"qno":"17","qtext":"Synonym of cite:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Quote","explanation":"To cite is to quote or refer to a source.","years":"Source compilation lists: 2022–23","searchRaw":"synonym of cite: quote 2022–23"},{"qno":"18","qtext":"Antonym of enormous:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Tiny","explanation":"Enormous means very large.","years":"Source compilation lists: 2022–23","searchRaw":"antonym of enormous: tiny 2022–23"},{"qno":"19","qtext":"He died ___ malaria.","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Of","explanation":"Standard expression: die of a disease.","years":"Source compilation lists: 2021–22","searchRaw":"he died ___ malaria. of 2021–22"},{"qno":"20","qtext":"Passive: People made him king.","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"He was made king by the people","explanation":"Object 'him' becomes the passive subject.","years":"Source compilation lists: 2022–23","searchRaw":"passive: people made him king. he was made king by the people 2022–23"}]},{"id":"gk","label":"General Knowledge","icon":"🌍","heading":"🌍 General Knowledge","accent":"#3B6682","corpusShare":"10.0%","subtitle":"Corpus topic distribution + past-paper MCQs with traceable repeat tags.","corpusCount":"70","corpusUnit":"deduplicated corpus MCQs","topics":[{"name":"Sindh & Pakistan geography, crops & livestock","countText":"32 MCQs","countNum":32,"percent":"45.7%","percentNum":45.7,"barWidth":100,"bullets":["Sukkur (Lloyd) Barrage: 1932","Rohri Canal from Sukkur Barrage","Keenjhar and Haleji Lakes: Thatta","Mirpur Khas: Sindhri mango / guava","Sindh banana production","Kunri red chillies","Panjgur dates","Kundhi buffalo","Red Sindhi cattle","K2 and jute"]},{"name":"International agencies, organizations & world facts","countText":"24 MCQs","countNum":24,"percent":"34.3%","percentNum":34.3,"barWidth":75.1,"bullets":["UN headquarters: New York","UNICEF: children","WHO: world health","WFP: food assistance","Saudi Arabia: Riyal","Afghanistan: Afghani","Turkey: Ankara","Myanmar (formerly Burma)"]},{"name":"Pakistan history, dates & institutions","countText":"14 MCQs","countNum":14,"percent":"20.0%","percentNum":20,"barWidth":43.8,"bullets":["Kashmir Solidarity Day: 5 February","Chaghi nuclear tests: 28 May 1998","PTV first transmission: 26 November 1964","NADRA expansion","Historical sports and current-affairs items"]}],"mcqs":[{"qno":"01","qtext":"Pakistan observes Kashmir Solidarity Day on:","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"5 February","explanation":"A date-based Pakistan GK fact.","years":"Source compilation lists: 2021–22 · 2022–23 · 2023–24","searchRaw":"pakistan observes kashmir solidarity day on: 5 february 2021–22 · 2022–23 · 2023–24"},{"qno":"02","qtext":"Sukkur (Lloyd) Barrage was completed in:","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"1932","explanation":"A major Indus irrigation landmark.","years":"Source compilation lists: 2021–22 · 2022–23 · 2023–24","searchRaw":"sukkur (lloyd) barrage was completed in: 1932 2021–22 · 2022–23 · 2023–24"},{"qno":"03","qtext":"Currency of Saudi Arabia:","stars":"⭐⭐⭐","repeatLabel":"3×","repeatCount":3,"answer":"Riyal","explanation":"Do not confuse with UAE dirham.","years":"Source compilation lists: 2018–19 · 2021–22 · 2023–24","searchRaw":"currency of saudi arabia: riyal 2018–19 · 2021–22 · 2023–24"},{"qno":"04","qtext":"Which UN agency works on world health?","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"WHO","explanation":"WHO = World Health Organization.","years":"Source compilation lists: 2021–22 · 2023–24","searchRaw":"which un agency works on world health? who 2021–22 · 2023–24"},{"qno":"05","qtext":"K2 is located in:","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Pakistan","explanation":"K2 is in the Karakoram range.","years":"Source compilation lists: 2018–19 · 2021–22","searchRaw":"k2 is located in: pakistan 2018–19 · 2021–22"},{"qno":"06","qtext":"Keenjhar Lake is in which Sindh district?","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Thatta","explanation":"Keenjhar is a major freshwater lake in Thatta district.","years":"Source compilation lists: 2022–23 · 2023–24","searchRaw":"keenjhar lake is in which sindh district? thatta 2022–23 · 2023–24"},{"qno":"07","qtext":"Mirpur Khas is associated with which mango variety?","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Sindhri","explanation":"The compilation also links the area with guava.","years":"Source compilation lists: 2021–22 · 2022–23","searchRaw":"mirpur khas is associated with which mango variety? sindhri 2021–22 · 2022–23"},{"qno":"08","qtext":"Which province is famous for banana production?","stars":"⭐⭐","repeatLabel":"2×","repeatCount":2,"answer":"Sindh","explanation":"A regional agriculture question.","years":"Source compilation lists: 2021–22 · 2023–24","searchRaw":"which province is famous for banana production? sindh 2021–22 · 2023–24"},{"qno":"09","qtext":"UNICEF primarily focuses on:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Children","explanation":"UNICEF works for children's rights and welfare.","years":"Source compilation lists: 2018–19","searchRaw":"unicef primarily focuses on: children 2018–19"},{"qno":"10","qtext":"WFP stands for the agency providing food assistance:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"World Food Programme","explanation":"WFP provides food assistance in emergencies and development contexts.","years":"Source compilation lists: 2022–23","searchRaw":"wfp stands for the agency providing food assistance: world food programme 2022–23"},{"qno":"11","qtext":"Pakistan's nuclear tests at Chaghi took place in:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"1998","explanation":"The date listed is 28 May 1998.","years":"Source compilation lists: 2023–24","searchRaw":"pakistan's nuclear tests at chaghi took place in: 1998 2023–24"},{"qno":"12","qtext":"Currency of Afghanistan:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Afghani","explanation":"Afghani is the national currency.","years":"Source compilation lists: 2022–23","searchRaw":"currency of afghanistan: afghani 2022–23"},{"qno":"13","qtext":"Kundhi is a famous breed of:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Buffalo","explanation":"A recognized buffalo breed associated with Sindh.","years":"Source compilation lists: 2022–23","searchRaw":"kundhi is a famous breed of: buffalo 2022–23"},{"qno":"14","qtext":"Red Sindhi is a breed of:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Cattle","explanation":"A well-known dairy cattle breed.","years":"Source compilation lists: 2023–24","searchRaw":"red sindhi is a breed of: cattle 2023–24"},{"qno":"15","qtext":"Kunri is known for production of:","stars":"⭐","repeatLabel":"1×","repeatCount":1,"answer":"Red chillies","explanation":"Kunri in Umerkot district is known for chilli production.","years":"Source compilation lists: 2023–24","searchRaw":"kunri is known for production of: red chillies 2023–24"}]}]}</script>
+<script>
+(function () {
+  "use strict";
+
+  const DATA = JSON.parse(document.getElementById("sau-learning-insights-data").textContent);
+  const STORAGE_KEY = "sau_learning_insights_active_view_v1";
+  const VALID_VIEWS = new Set(["overview", "bio", "chem", "phys", "eng", "gk", "topic-analysis", "mcq-explorer"]);
+
+  const SUBJECT_MAP = Object.create(null);
+  const ALL_MCQS = [];
+  const ALL_TOPICS = [];
+
+  DATA.subjects.forEach((subj) => {
+    SUBJECT_MAP[subj.id] = subj;
+    subj.topics.forEach((topic, tIdx) => {
+      const searchStr = (
+        subj.label + " " + topic.name + " " + topic.bullets.join(" ")
+      ).toLowerCase();
+      ALL_TOPICS.push({
+        subjectId: subj.id,
+        subjectLabel: subj.label,
+        subjectIcon: subj.icon,
+        order: tIdx,
+        name: topic.name,
+        countText: topic.countText,
+        countNum: topic.countNum,
+        percent: topic.percent,
+        percentNum: topic.percentNum,
+        barWidth: topic.barWidth,
+        bullets: topic.bullets,
+        searchStr,
+      });
+    });
+    subj.mcqs.forEach((mcq, idx) => {
+      const searchStr = (
+        subj.label + " " + mcq.qtext + " " + mcq.answer + " " + mcq.explanation + " " + mcq.years + " " + mcq.searchRaw
+      ).toLowerCase();
+      mcq.searchStr = searchStr;
+      ALL_MCQS.push({
+        subjectId: subj.id,
+        subjectLabel: subj.label,
+        subjectIcon: subj.icon,
+        globalIndex: ALL_MCQS.length + 1,
+        qno: mcq.qno,
+        qtext: mcq.qtext,
+        stars: mcq.stars,
+        repeatLabel: mcq.repeatLabel,
+        repeatCount: mcq.repeatCount,
+        answer: mcq.answer,
+        explanation: mcq.explanation,
+        years: mcq.years,
+        searchStr,
+        localIndex: idx,
+      });
+    });
+  });
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function debounce(fn, waitMs) {
+    let timer = null;
+    return function debounced() {
+      const ctx = this;
+      const args = arguments;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => fn.apply(ctx, args), waitMs);
+    };
+  }
+
+  const state = {
+    activeView: "overview",
+    mountedViews: Object.create(null),
+    subjectFilters: Object.create(null),
+    topicAnalysis: { subject: "all", sort: "count", query: "" },
+    mcqExplorer: { subject: "all", repeat: "all", query: "" },
+  };
+
+  DATA.subjects.forEach((s) => {
+    state.subjectFilters[s.id] = { query: "", repeat: "all" };
+  });
+
+  // Render Overview dynamic strips once
+  function renderOverviewDynamic() {
+    const barsEl = document.getElementById("overviewCorpusBars");
+    barsEl.innerHTML = DATA.corpusBreakdown
+      .map(
+        (row) =>
+          '<div class="bar-row">' +
+          '<div class="bar-meta"><strong>' + esc(row.name) + "</strong><span>" + esc(row.stats) + "</span></div>" +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + row.width + "%;background:" + row.color + '"></div></div>' +
+          "</div>"
+      )
+      .join("");
+
+    const cardsEl = document.getElementById("overviewSubjectCards");
+    cardsEl.innerHTML = DATA.subjects
+      .map(
+        (s) =>
+          '<button type="button" class="subject-card" data-nav="' + esc(s.id) + '">' +
+          '<div><div class="subject-card-top"><span class="subject-card-title">' + esc(s.heading) + "</span></div>" +
+          '<p class="subject-card-meta" style="margin:6px 0 0;">' +
+          esc(s.corpusCount) + " " + esc(s.corpusUnit) + " · " + esc(s.corpusShare) + " share · " + s.mcqs.length + " high-yield MCQs</p></div>" +
+          '<span class="subject-card-cta">Open ' + esc(s.label) + " →</span>" +
+          "</button>"
+      )
+      .join("");
+  }
+
+  function renderMcqCardHtml(item, showSubjectLabel) {
+    const starsLabel = item.repeatCount + (item.repeatCount === 1 ? " paper" : " papers");
+    return (
+      '<details class="mcq" data-repeat="' + item.repeatCount + '">' +
+      "<summary>" +
+      '<span class="qno">' + esc(item.qno) + "</span>" +
+      '<span class="qbody">' +
+      '<span class="qtext">' + esc(item.qtext) + "</span>" +
+      (showSubjectLabel ? '<span class="qsub">' + esc(item.subjectIcon + " " + item.subjectLabel) + "</span>" : "") +
+      "</span>" +
+      '<span class="mcq-meta">' +
+      '<span class="repeat-stars" aria-label="' + esc(starsLabel) + '">' + esc(item.stars) + "</span>" +
+      '<span class="repeat-count">' + esc(item.repeatLabel) + "</span>" +
+      '<span class="chevron" aria-hidden="true">▾</span>' +
+      "</span>" +
+      "</summary>" +
+      '<div class="mcq-answer">' +
+      '<span class="answer-label">ANSWER</span>' +
+      '<strong class="answer-value">' + esc(item.answer) + "</strong>" +
+      '<p class="answer-exp">' + esc(item.explanation) + "</p>" +
+      '<small class="answer-years">' + esc(item.years) + "</small>" +
+      "</div>" +
+      "</details>"
+    );
+  }
+
+  function ensureSubjectMounted(subjectId) {
+    if (state.mountedViews[subjectId]) return;
+    const subj = SUBJECT_MAP[subjectId];
+    const container = document.getElementById("view-" + subjectId);
+    if (!subj || !container) return;
+
+    const topicsHtml = subj.topics
+      .map(
+        (t) =>
+          '<div class="topic-row">' +
+          '<div class="topic-head"><b>' + esc(t.name) + "</b><span>" + esc(t.countText) + " <em>" + esc(t.percent) + "</em></span></div>" +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + t.barWidth + '%"></div></div>' +
+          '<ul class="concept-list">' +
+          t.bullets.map((b) => "<li>" + esc(b) + "</li>").join("") +
+          "</ul>" +
+          "</div>"
+      )
+      .join("");
+
+    const stepsHtml = DATA.revisionSteps
+      .map((st) => '<div class="rev-step"><b>' + esc(st.num) + "</b><span>" + esc(st.text) + "</span></div>")
+      .join("");
+
+    const repeatValues = Array.from(new Set(subj.mcqs.map((m) => m.repeatCount))).sort((a, b) => b - a);
+    const repeatButtonsHtml =
+      '<button type="button" class="seg-btn is-active" data-subj-repeat="all">All (' + subj.mcqs.length + ")</button>" +
+      repeatValues
+        .map((val) => {
+          const cnt = subj.mcqs.filter((m) => m.repeatCount === val).length;
+          return '<button type="button" class="seg-btn" data-subj-repeat="' + val + '">' + val + "× (" + cnt + ")</button>";
+        })
+        .join("");
+
+    const mcqsHtml = subj.mcqs.map((m) => renderMcqCardHtml(m, false)).join("");
+
+    container.innerHTML =
+      '<div class="subject-hero-bar">' +
+      '<div><p class="section-head-kicker">SUBJECT INTELLIGENCE</p><h2>' + esc(subj.heading) + "</h2><p>" + esc(subj.subtitle) + "</p></div>" +
+      '<div class="corpus-stat"><strong>' + esc(subj.corpusCount) + "</strong><span>" + esc(subj.corpusUnit) + "</span></div>" +
+      "</div>" +
+      '<div class="subject-split">' +
+      '<div class="card"><div class="card-head"><h3>Topic frequency map</h3><span>Report estimates</span></div>' + topicsHtml + "</div>" +
+      '<div class="card"><div class="card-head"><h3>How to revise this subject</h3><span>Study strategy</span></div>' +
+      stepsHtml +
+      '<div class="notice-box is-green"><strong>' + esc(DATA.notices.subjectEvidenceNote.title) + "</strong>" + esc(DATA.notices.subjectEvidenceNote.body) + "</div>" +
+      "</div>" +
+      "</div>" +
+      '<div class="section-head"><div><p class="section-head-kicker">HIGH-YIELD QUESTION BANK</p><h2>Important MCQs & explanations</h2></div>' +
+      '<span class="status-line" data-subj-status>' + subj.mcqs.length + " curated items</span></div>" +
+      '<div class="toolbar">' +
+      '<div class="toolbar-row">' +
+      '<div class="search-box"><span class="search-box-icon" aria-hidden="true">⌕</span>' +
+      '<input type="search" data-subj-search placeholder="Search ' + esc(subj.label) + ' MCQs, answers, or years…" aria-label="Search ' + esc(subj.label) + ' MCQs"></div>' +
+      '<div class="toolbar-actions">' +
+      '<button type="button" class="btn-secondary" data-subj-expand="open">Expand All</button>' +
+      '<button type="button" class="btn-secondary" data-subj-expand="close">Collapse All</button>' +
+      "</div>" +
+      "</div>" +
+      '<div class="toolbar-row"><div class="segmented" data-subj-repeat-group>' + repeatButtonsHtml + "</div></div>" +
+      "</div>" +
+      '<div class="mcq-list" data-subj-list>' + mcqsHtml + "</div>" +
+      '<div class="empty-state" data-subj-empty hidden><h3>No matching MCQs in ' + esc(subj.label) + '</h3><p>Try clearing the search query or repeat filter to view all ' + subj.mcqs.length + ' items.</p>' +
+      '<button type="button" class="btn-primary" data-subj-reset>Reset Filters</button></div>';
+
+    // Delegated listener for this subject container
+    const searchInput = container.querySelector("[data-subj-search]");
+    searchInput.addEventListener(
+      "input",
+      debounce(() => {
+        state.subjectFilters[subjectId].query = searchInput.value.trim().toLowerCase();
+        applySubjectFilter(subjectId);
+      }, 110)
+    );
+
+    container.addEventListener("click", (e) => {
+      const repBtn = e.target.closest("[data-subj-repeat]");
+      if (repBtn) {
+        const val = repBtn.getAttribute("data-subj-repeat");
+        state.subjectFilters[subjectId].repeat = val;
+        container.querySelectorAll("[data-subj-repeat]").forEach((b) => {
+          b.classList.toggle("is-active", b.getAttribute("data-subj-repeat") === val);
+        });
+        applySubjectFilter(subjectId);
+        return;
+      }
+
+      const expBtn = e.target.closest("[data-subj-expand]");
+      if (expBtn) {
+        const openFlag = expBtn.getAttribute("data-subj-expand") === "open";
+        container.querySelectorAll(".mcq").forEach((el) => {
+          if (!el.hidden) el.open = openFlag;
+        });
+        return;
+      }
+
+      if (e.target.closest("[data-subj-reset]")) {
+        state.subjectFilters[subjectId] = { query: "", repeat: "all" };
+        searchInput.value = "";
+        container.querySelectorAll("[data-subj-repeat]").forEach((b) => {
+          b.classList.toggle("is-active", b.getAttribute("data-subj-repeat") === "all");
+        });
+        applySubjectFilter(subjectId);
+      }
+    });
+
+    state.mountedViews[subjectId] = true;
+  }
+
+  function applySubjectFilter(subjectId) {
+    const container = document.getElementById("view-" + subjectId);
+    const subj = SUBJECT_MAP[subjectId];
+    if (!container || !subj) return;
+
+    const { query, repeat } = state.subjectFilters[subjectId];
+    const cards = container.querySelectorAll(".mcq");
+    let visible = 0;
+
+    cards.forEach((card, idx) => {
+      const mcq = subj.mcqs[idx];
+      const matchesQuery = !query || mcq.searchStr.includes(query);
+      const matchesRepeat = repeat === "all" || String(mcq.repeatCount) === repeat;
+      const show = matchesQuery && matchesRepeat;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    const status = container.querySelector("[data-subj-status]");
+    if (status) {
+      status.textContent = visible === subj.mcqs.length
+        ? subj.mcqs.length + " curated items"
+        : "Showing " + visible + " of " + subj.mcqs.length + " items";
+    }
+    const emptyEl = container.querySelector("[data-subj-empty]");
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  }
+
+  function ensureTopicAnalysisMounted() {
+    if (state.mountedViews["topic-analysis"]) return;
+    const container = document.getElementById("view-topic-analysis");
+    const subjButtons =
+      '<button type="button" class="seg-btn is-active" data-ta-subj="all">All Subjects (' + ALL_TOPICS.length + ")</button>" +
+      DATA.subjects
+        .map((s) => '<button type="button" class="seg-btn" data-ta-subj="' + esc(s.id) + '">' + esc(s.icon + " " + s.label) + " (" + s.topics.length + ")</button>")
+        .join("");
+
+    container.innerHTML =
+      '<div class="section-head" style="margin-top:0;"><div><p class="section-head-kicker">CROSS-SUBJECT SYLLABUS MAP</p>' +
+      "<h2>Topic Analysis</h2><p>Compare all 22 topic frequency clusters across Biology, Chemistry, Physics, English and General Knowledge.</p></div>" +
+      '<span class="status-line" id="taStatus">' + ALL_TOPICS.length + " topic clusters</span></div>" +
+      '<div class="toolbar">' +
+      '<div class="toolbar-row">' +
+      '<div class="search-box"><span class="search-box-icon" aria-hidden="true">⌕</span>' +
+      '<input type="search" id="taSearch" placeholder="Filter topic clusters or key concepts…" aria-label="Filter topic clusters or key concepts"></div>' +
+      '<div class="segmented" id="taSortGroup">' +
+      '<button type="button" class="seg-btn is-active" data-ta-sort="count">Highest Corpus Count</button>' +
+      '<button type="button" class="seg-btn" data-ta-sort="subject">Subject Order</button>' +
+      "</div>" +
+      "</div>" +
+      '<div class="toolbar-row"><div class="segmented" id="taSubjGroup">' + subjButtons + "</div></div>" +
+      "</div>" +
+      '<div class="topic-analysis-grid" id="taGrid"></div>' +
+      '<div class="empty-state" id="taEmpty" hidden><h3>No topic clusters match your search</h3><p>Clear your filter to see all 22 historical topic clusters.</p>' +
+      '<button type="button" class="btn-primary" id="taResetBtn">Reset Topic Filters</button></div>';
+
+    const searchInput = document.getElementById("taSearch");
+    searchInput.addEventListener(
+      "input",
+      debounce(() => {
+        state.topicAnalysis.query = searchInput.value.trim().toLowerCase();
+        renderTopicAnalysisGrid();
+      }, 110)
+    );
+
+    container.addEventListener("click", (e) => {
+      const subjBtn = e.target.closest("[data-ta-subj]");
+      if (subjBtn) {
+        state.topicAnalysis.subject = subjBtn.getAttribute("data-ta-subj");
+        container.querySelectorAll("[data-ta-subj]").forEach((b) => {
+          b.classList.toggle("is-active", b.getAttribute("data-ta-subj") === state.topicAnalysis.subject);
+        });
+        renderTopicAnalysisGrid();
+        return;
+      }
+
+      const sortBtn = e.target.closest("[data-ta-sort]");
+      if (sortBtn) {
+        state.topicAnalysis.sort = sortBtn.getAttribute("data-ta-sort");
+        container.querySelectorAll("[data-ta-sort]").forEach((b) => {
+          b.classList.toggle("is-active", b.getAttribute("data-ta-sort") === state.topicAnalysis.sort);
+        });
+        renderTopicAnalysisGrid();
+        return;
+      }
+
+      if (e.target.id === "taResetBtn") {
+        state.topicAnalysis = { subject: "all", sort: "count", query: "" };
+        searchInput.value = "";
+        container.querySelectorAll("[data-ta-subj]").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-ta-subj") === "all"));
+        container.querySelectorAll("[data-ta-sort]").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-ta-sort") === "count"));
+        renderTopicAnalysisGrid();
+      }
+    });
+
+    state.mountedViews["topic-analysis"] = true;
+    renderTopicAnalysisGrid();
+  }
+
+  function renderTopicAnalysisGrid() {
+    const grid = document.getElementById("taGrid");
+    const status = document.getElementById("taStatus");
+    const empty = document.getElementById("taEmpty");
+    if (!grid) return;
+
+    const { subject, sort, query } = state.topicAnalysis;
+    let items = ALL_TOPICS.filter((t) => {
+      const matchSubj = subject === "all" || t.subjectId === subject;
+      const matchQuery = !query || t.searchStr.includes(query);
+      return matchSubj && matchQuery;
+    });
+
+    if (sort === "count") {
+      items = items.slice().sort((a, b) => b.countNum - a.countNum);
+    }
+
+    status.textContent = items.length === ALL_TOPICS.length
+      ? ALL_TOPICS.length + " topic clusters"
+      : "Showing " + items.length + " of " + ALL_TOPICS.length + " topic clusters";
+
+    if (items.length === 0) {
+      grid.innerHTML = "";
+      empty.hidden = false;
+      return;
+    }
+
+    empty.hidden = true;
+    grid.innerHTML = items
+      .map(
+        (t) =>
+          '<article class="topic-card">' +
+          "<div>" +
+          '<span class="topic-card-eyebrow">' + esc(t.subjectIcon + " " + t.subjectLabel) + "</span>" +
+          "<h3>" + esc(t.name) + "</h3>" +
+          '<div class="topic-head" style="margin-bottom:6px;"><span>Historical estimate</span><span>' + esc(t.countText) + " <em>" + esc(t.percent) + "</em></span></div>" +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + t.barWidth + '%"></div></div>' +
+          '<ul class="concept-list">' + t.bullets.map((b) => "<li>" + esc(b) + "</li>").join("") + "</ul>" +
+          "</div>" +
+          '<div class="topic-card-footer">' +
+          '<span class="status-line">' + t.bullets.length + " key syllabus concepts</span>" +
+          '<button type="button" class="link-btn" data-nav="' + esc(t.subjectId) + '">Open ' + esc(t.subjectLabel) + " →</button>" +
+          "</div>" +
+          "</article>"
+      )
+      .join("");
+  }
+
+  function ensureMcqExplorerMounted() {
+    if (state.mountedViews["mcq-explorer"]) return;
+    const container = document.getElementById("view-mcq-explorer");
+
+    const subjTabs =
+      '<button type="button" class="seg-btn is-active" data-me-subj="all">All (' + ALL_MCQS.length + ")</button>" +
+      DATA.subjects
+        .map((s) => '<button type="button" class="seg-btn" data-me-subj="' + esc(s.id) + '">' + esc(s.icon + " " + s.label) + " (" + s.mcqs.length + ")</button>")
+        .join("");
+
+    container.innerHTML =
+      '<div class="section-head" style="margin-top:0;"><div><p class="section-head-kicker">UNIFIED QUESTION BANK</p>' +
+      "<h2>MCQ Explorer</h2><p>Search and filter all " + ALL_MCQS.length + " curated MCQs, verified repeat-year counts, answers, and explanations across all 5 subjects.</p></div>" +
+      '<span class="status-line" id="meStatus">' + ALL_MCQS.length + " of " + ALL_MCQS.length + " MCQs</span></div>" +
+      '<div class="toolbar">' +
+      '<div class="toolbar-row">' +
+      '<div class="search-box"><span class="search-box-icon" aria-hidden="true">⌕</span>' +
+      '<input type="search" id="meSearch" placeholder="Search questions, answers, explanations, or paper years (e.g. 2023–24)…" aria-label="Search all MCQs"></div>' +
+      '<div class="toolbar-actions">' +
+      '<button type="button" class="btn-secondary" data-me-expand="open">Expand All Visible</button>' +
+      '<button type="button" class="btn-secondary" data-me-expand="close">Collapse All Visible</button>' +
+      "</div>" +
+      "</div>" +
+      '<div class="toolbar-row"><div class="segmented" id="meSubjGroup">' + subjTabs + "</div></div>" +
+      '<div class="toolbar-row"><div class="segmented" id="meRepeatGroup">' +
+      '<button type="button" class="seg-btn is-active" data-me-repeat="all">All Repeats</button>' +
+      '<button type="button" class="seg-btn" data-me-repeat="4">4× High Repeat</button>' +
+      '<button type="button" class="seg-btn" data-me-repeat="3">3× Repeats</button>' +
+      '<button type="button" class="seg-btn" data-me-repeat="2">2× Repeats</button>' +
+      '<button type="button" class="seg-btn" data-me-repeat="1">1× Listed</button>' +
+      "</div></div>" +
+      "</div>" +
+      '<div class="mcq-list" id="meList"></div>' +
+      '<div class="empty-state" id="meEmpty" hidden><h3>No MCQs match your filters</h3><p>Try a broader keyword, choose another repeat tier, or reset filters.</p>' +
+      '<button type="button" class="btn-primary" id="meResetBtn">Reset All Filters</button></div>';
+
+    const meSearch = document.getElementById("meSearch");
+    meSearch.value = state.mcqExplorer.query;
+    meSearch.addEventListener(
+      "input",
+      debounce(() => {
+        const val = meSearch.value.trim().toLowerCase();
+        state.mcqExplorer.query = val;
+        const globalInput = document.getElementById("globalSearch");
+        if (globalInput && globalInput.value.trim().toLowerCase() !== val) {
+          globalInput.value = meSearch.value;
+        }
+        renderMcqExplorerList();
+      }, 110)
+    );
+
+    container.addEventListener("click", (e) => {
+      const subjBtn = e.target.closest("[data-me-subj]");
+      if (subjBtn) {
+        state.mcqExplorer.subject = subjBtn.getAttribute("data-me-subj");
+        container.querySelectorAll("[data-me-subj]").forEach((b) => {
+          b.classList.toggle("is-active", b.getAttribute("data-me-subj") === state.mcqExplorer.subject);
+        });
+        renderMcqExplorerList();
+        return;
+      }
+
+      const repBtn = e.target.closest("[data-me-repeat]");
+      if (repBtn) {
+        state.mcqExplorer.repeat = repBtn.getAttribute("data-me-repeat");
+        container.querySelectorAll("[data-me-repeat]").forEach((b) => {
+          b.classList.toggle("is-active", b.getAttribute("data-me-repeat") === state.mcqExplorer.repeat);
+        });
+        renderMcqExplorerList();
+        return;
+      }
+
+      const expBtn = e.target.closest("[data-me-expand]");
+      if (expBtn) {
+        const openFlag = expBtn.getAttribute("data-me-expand") === "open";
+        container.querySelectorAll(".mcq").forEach((el) => { el.open = openFlag; });
+        return;
+      }
+
+      if (e.target.id === "meResetBtn") {
+        state.mcqExplorer = { subject: "all", repeat: "all", query: "" };
+        meSearch.value = "";
+        const globalInput = document.getElementById("globalSearch");
+        if (globalInput) globalInput.value = "";
+        container.querySelectorAll("[data-me-subj]").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-me-subj") === "all"));
+        container.querySelectorAll("[data-me-repeat]").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-me-repeat") === "all"));
+        renderMcqExplorerList();
+      }
+    });
+
+    state.mountedViews["mcq-explorer"] = true;
+    renderMcqExplorerList();
+  }
+
+  function renderMcqExplorerList() {
+    const list = document.getElementById("meList");
+    const status = document.getElementById("meStatus");
+    const empty = document.getElementById("meEmpty");
+    if (!list) return;
+
+    const { subject, repeat, query } = state.mcqExplorer;
+    const filtered = ALL_MCQS.filter((item) => {
+      const mSubj = subject === "all" || item.subjectId === subject;
+      const mRep = repeat === "all" || String(item.repeatCount) === repeat;
+      const mQuery = !query || item.searchStr.includes(query);
+      return mSubj && mRep && mQuery;
+    });
+
+    status.textContent = "Showing " + filtered.length + " of " + ALL_MCQS.length + " MCQs";
+
+    if (filtered.length === 0) {
+      list.innerHTML = "";
+      empty.hidden = false;
+      return;
+    }
+
+    empty.hidden = true;
+    list.innerHTML = filtered.map((item) => renderMcqCardHtml(item, true)).join("");
+  }
+
+  function getViewTitle(viewId) {
+    if (viewId === "overview") return "Overview";
+    if (viewId === "topic-analysis") return "Topic Analysis";
+    if (viewId === "mcq-explorer") return "MCQ Explorer";
+    return SUBJECT_MAP[viewId] ? SUBJECT_MAP[viewId].label : "Overview";
+  }
+
+  function closeMobileDrawer(restoreFocus) {
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const openBtn = document.getElementById("openDrawerBtn");
+    const wasOpen = sidebar.classList.contains("is-open");
+    sidebar.classList.remove("is-open");
+    backdrop.classList.remove("is-open");
+    if (openBtn) {
+      openBtn.setAttribute("aria-expanded", "false");
+      if (restoreFocus && wasOpen) openBtn.focus();
+    }
+  }
+
+  function openMobileDrawer() {
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const openBtn = document.getElementById("openDrawerBtn");
+    sidebar.classList.add("is-open");
+    backdrop.classList.add("is-open");
+    if (openBtn) openBtn.setAttribute("aria-expanded", "true");
+    const closeBtn = document.getElementById("closeDrawerBtn");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function navigateTo(viewId, options) {
+    const opts = options || {};
+    const target = VALID_VIEWS.has(viewId) ? viewId : "overview";
+
+    if (SUBJECT_MAP[target]) ensureSubjectMounted(target);
+    else if (target === "topic-analysis") ensureTopicAnalysisMounted();
+    else if (target === "mcq-explorer") ensureMcqExplorerMounted();
+
+    document.querySelectorAll(".view-panel").forEach((panel) => {
+      panel.hidden = panel.getAttribute("data-view") !== target;
+    });
+
+    document.querySelectorAll("#sidebarNav [data-nav]").forEach((btn) => {
+      const active = btn.getAttribute("data-nav") === target;
+      btn.classList.toggle("is-active", active);
+      if (active) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
+
+    document.getElementById("breadcrumbCurrent").textContent = getViewTitle(target);
+    state.activeView = target;
+
+    if (!opts.skipHash) {
+      try {
+        history.replaceState(null, "", "#" + target);
+      } catch (err) {
+        window.location.hash = target;
+      }
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEY, target);
+    } catch (err) {
+      // Ignore storage errors on restricted file:// contexts
+    }
+
+    closeMobileDrawer();
+    if (!opts.skipScroll) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function mountAllSubjectsForPrint() {
+    DATA.subjects.forEach((s) => ensureSubjectMounted(s.id));
+  }
+
+  // Initialization
+  renderOverviewDynamic();
+
+  // Global navigation delegation
+  document.addEventListener("click", (e) => {
+    const navTrigger = e.target.closest("[data-nav]");
+    if (navTrigger) {
+      e.preventDefault();
+      navigateTo(navTrigger.getAttribute("data-nav"));
+      return;
+    }
+
+    const printTrigger = e.target.closest("[data-action='print']");
+    if (printTrigger) {
+      mountAllSubjectsForPrint();
+      closeMobileDrawer();
+      window.print();
+    }
+  });
+
+  // Topbar quick search -> jumps cleanly into MCQ Explorer
+  const globalSearch = document.getElementById("globalSearch");
+  globalSearch.addEventListener(
+    "input",
+    debounce(() => {
+      const val = globalSearch.value;
+      state.mcqExplorer.query = val.trim().toLowerCase();
+      if (state.activeView !== "mcq-explorer") {
+        navigateTo("mcq-explorer");
+      }
+      const meSearch = document.getElementById("meSearch");
+      if (meSearch && meSearch.value !== val) {
+        meSearch.value = val;
+      }
+      renderMcqExplorerList();
+    }, 150)
+  );
+
+  // Mobile drawer controls & Escape key
+  document.getElementById("openDrawerBtn").addEventListener("click", openMobileDrawer);
+  document.getElementById("closeDrawerBtn").addEventListener("click", () => closeMobileDrawer(true));
+  document.getElementById("drawerBackdrop").addEventListener("click", () => closeMobileDrawer(true));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMobileDrawer(true);
+  });
+
+  // Ensure all subjects are present before browser Ctrl+P printing
+  window.addEventListener("beforeprint", mountAllSubjectsForPrint);
+
+  // Restore initial route from hash or safe localStorage UI preference
+  const hashView = window.location.hash.replace(/^#/, "");
+  let savedView = "";
+  try {
+    savedView = localStorage.getItem(STORAGE_KEY) || "";
+  } catch (err) {
+    savedView = "";
+  }
+
+  const initialView = VALID_VIEWS.has(hashView)
+    ? hashView
+    : VALID_VIEWS.has(savedView)
+      ? savedView
+      : "overview";
+
+  navigateTo(initialView, { skipScroll: true, skipHash: !hashView });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,974 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student or administrator profile stored in Firestore without passwords.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "emailVerified": {
+          "type": "boolean"
+        },
+        "attemptsCount": {
+          "type": "integer"
+        },
+        "welcomeShown": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "email", "role", "status", "emailVerified", "attemptsCount", "createdAt", "updatedAt"]
+    },
+    "MockTestSummary": {
+      "title": "MockTestSummary",
+      "description": "Summary metadata for a mock test. Questions are stored in the content subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["mock"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "mcqCount": {
+          "type": "integer"
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "isArchived": {
+          "type": "boolean"
+        },
+        "hasUnpublishedDraft": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "kind", "title", "category", "description", "mcqCount", "durationMinutes", "displayOrder", "isPublished", "hasUnpublishedDraft", "createdAt", "updatedAt"]
+    },
+    "PastPaperSummary": {
+      "title": "PastPaperSummary",
+      "description": "Summary metadata for a year-wise SAU past paper. Questions are stored in the content subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["past_paper"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "year": {
+          "type": "integer"
+        },
+        "mcqCount": {
+          "type": "integer"
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "isArchived": {
+          "type": "boolean"
+        },
+        "hasUnpublishedDraft": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "kind", "title", "category", "description", "year", "mcqCount", "durationMinutes", "displayOrder", "isPublished", "hasUnpublishedDraft", "createdAt", "updatedAt"]
+    },
+    "ExpectedPaperSummary": {
+      "title": "ExpectedPaperSummary",
+      "description": "Summary metadata for a curated SAU Expected Paper. Questions are stored in the content subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["expected_paper"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "year": {
+          "type": "integer"
+        },
+        "mcqCount": {
+          "type": "integer"
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "isArchived": {
+          "type": "boolean"
+        },
+        "hasUnpublishedDraft": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "kind", "title", "category", "description", "mcqCount", "durationMinutes", "displayOrder", "isPublished", "hasUnpublishedDraft", "createdAt", "updatedAt"]
+    },
+    "McqCategory": {
+      "title": "McqCategory",
+      "description": "Custom MCQ category managed by the administrator for organizing Mock Tests, Past Papers, and Expected Papers.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "order": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "slug", "order", "createdAt", "updatedAt"]
+    },
+    "TestContent": {
+      "title": "TestContent",
+      "description": "Published or draft MCQ question payload for a mock test or past paper.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "year": {
+          "type": "integer"
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "mcqs": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["mcqs", "updatedAt"]
+    },
+    "TestAttempt": {
+      "title": "TestAttempt",
+      "description": "Completed student test submission and score summary.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testKind": {
+          "type": "string",
+          "enum": ["mock", "past_paper", "expected_paper"]
+        },
+        "testTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "testCategory": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "testYear": {
+          "type": "integer"
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "startedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "expiresAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "submittedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed"]
+        },
+        "durationSecondsUsed": {
+          "type": "integer"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "incorrectCount": {
+          "type": "integer"
+        },
+        "skippedCount": {
+          "type": "integer"
+        },
+        "obtainedMarks": {
+          "type": "integer"
+        },
+        "percentage": {
+          "type": "number"
+        },
+        "answers": {
+          "type": "object"
+        },
+        "reviewItems": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "studentId", "studentName", "testId", "testKind", "testTitle", "testCategory", "durationMinutes", "startedAt", "expiresAt", "submittedAt", "status", "durationSecondsUsed", "totalQuestions", "correctCount", "incorrectCount", "skippedCount", "obtainedMarks", "percentage", "answers", "reviewItems", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Admission and entry-test announcement published by the administrator.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "announcementKind": {
+          "type": "string",
+          "enum": ["official", "custom"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "session": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "fullDetails": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "publicationDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "applicationStartDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "applicationDeadline": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "entryTestDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "instructions": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "officialSourceLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "applyOnlineLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "attachmentUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "isImportant": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "isArchived": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "session", "category", "shortDescription", "fullDetails", "publicationDate", "applicationStartDate", "applicationDeadline", "entryTestDate", "instructions", "officialSourceLink", "applyOnlineLink", "isImportant", "isPublished", "isArchived", "createdAt", "updatedAt"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Public website branding, homepage banner text, campus image URL, and official SAU links.",
+      "type": "object",
+      "properties": {
+        "siteName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "slogan": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "heroHeading": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "heroDescription": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "campusImageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "footerDescription": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "footerDisclaimer": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "officialLinks": {
+          "type": "object"
+        },
+        "notesLibraryTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "notesLibrarySubtitle": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "notesLibraryCoverUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "celebrations": {
+          "type": "object",
+          "properties": {
+            "welcomeEnabled": { "type": "boolean" },
+            "newYearEnabled": { "type": "boolean" },
+            "newYearCampaignName": { "type": "string", "minLength": 1, "maxLength": 100 },
+            "newYearCampaignId": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "newYearRevision": { "type": "integer", "minimum": 1, "maximum": 1000000 }
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["siteName", "tagline", "slogan", "heroHeading", "heroDescription", "campusImageUrl", "logoUrl", "footerDescription", "footerDisclaimer", "officialLinks", "updatedAt"]
+    },
+    "NoteSubject": {
+      "title": "NoteSubject",
+      "description": "Study material subject category linked to an organized Google Drive folder.",
+      "type": "object",
+      "properties": {
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "order": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "driveFolderId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["subjectId", "name", "order", "isActive", "driveFolderId", "createdAt", "updatedAt"]
+    },
+    "NoteTopic": {
+      "title": "NoteTopic",
+      "description": "Topic inside a subject linked to a Google Drive subfolder.",
+      "type": "object",
+      "properties": {
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "order": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "driveFolderId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["topicId", "subjectId", "name", "order", "isActive", "driveFolderId", "createdAt", "updatedAt"]
+    },
+    "NoteItem": {
+      "title": "NoteItem",
+      "description": "PDF study note metadata pointing to a private Google Drive fileId.",
+      "type": "object",
+      "properties": {
+        "noteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "chapter": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "driveUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "driveFileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "driveFileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["application/pdf"]
+        },
+        "fileSize": {
+          "type": "integer"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["", "featured", "high_priority", "normal", "very_high", "high", "moderate", "limited_evidence"]
+        },
+        "tags": {
+          "type": "array"
+        },
+        "evidenceNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "historicalPaperYears": {
+          "type": "array"
+        },
+        "repetitionCount": {
+          "type": "integer"
+        },
+        "confidenceLevel": {
+          "type": "string",
+          "enum": ["", "high", "medium", "low"]
+        },
+        "lastReviewedDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published", "unpublished"]
+        },
+        "isArchived": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["noteId", "title", "description", "subjectId", "topicId", "driveFileId", "driveFileName", "mimeType", "fileSize", "priority", "tags", "evidenceNotes", "historicalPaperYears", "confidenceLevel", "lastReviewedDate", "status", "isArchived", "createdBy", "createdAt", "updatedAt"]
+    },
+    "NoteBookmark": {
+      "title": "NoteBookmark",
+      "description": "Student bookmark reference to a published note.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "noteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "noteId", "createdAt"]
+    },
+    "NoteActivity": {
+      "title": "NoteActivity",
+      "description": "Student view activity record for recently opened study notes.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "noteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "viewCount": {
+          "type": "integer"
+        },
+        "lastViewedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "noteId", "viewCount", "lastViewedAt", "createdAt"]
+    },
+    "DriveIntegration": {
+      "title": "DriveIntegration",
+      "description": "Non-secret Google Drive folder & connection status metadata stored at /driveIntegration/global.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["global"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["connected", "disconnected", "error"]
+        },
+        "connectedEmail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "rootFolderName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "rootFolderId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "authMode": {
+          "type": "string",
+          "enum": ["none", "oauth_popup", "server_refresh_token"]
+        },
+        "lastCheckedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastError": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "status", "connectedEmail", "rootFolderName", "rootFolderId", "authMode", "lastError", "updatedAt"]
+    },
+    "StudentNotificationState": {
+      "title": "StudentNotificationState",
+      "description": "Per-student announcement notification read/unread tracking stored at /users/{userId}/notificationState/default.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "readIds": {
+          "type": "array"
+        },
+        "readAllBeforeMs": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "readIds", "readAllBeforeMs", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles isolated by owner UID and admin."
+    },
+    "/users/{userId}/notificationState/{stateId}": {
+      "schema": { "$ref": "#/entities/StudentNotificationState" },
+      "description": "Per-student isolated notification read/unread state document at stateId == default."
+    },
+    "/mockTests/{testId}": {
+      "schema": { "$ref": "#/entities/MockTestSummary" },
+      "description": "Mock test summary metadata. Only published summaries are readable by students/public."
+    },
+    "/mockTests/{testId}/content/{docId}": {
+      "schema": { "$ref": "#/entities/TestContent" },
+      "description": "Mock test MCQ question arrays separated into published and admin-only draft documents."
+    },
+    "/pastPapers/{paperId}": {
+      "schema": { "$ref": "#/entities/PastPaperSummary" },
+      "description": "Past paper summary metadata. Only published summaries are readable by students/public."
+    },
+    "/pastPapers/{paperId}/content/{docId}": {
+      "schema": { "$ref": "#/entities/TestContent" },
+      "description": "Past paper MCQ question arrays separated into published and admin-only draft documents."
+    },
+    "/expectedPapers/{paperId}": {
+      "schema": { "$ref": "#/entities/ExpectedPaperSummary" },
+      "description": "Expected paper summary metadata. Only published non-archived summaries are readable by signed-in students."
+    },
+    "/expectedPapers/{paperId}/content/{docId}": {
+      "schema": { "$ref": "#/entities/TestContent" },
+      "description": "Expected paper MCQ question arrays separated into published and admin-only draft documents."
+    },
+    "/mcqCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/McqCategory" },
+      "description": "Custom MCQ categories created and managed by administrator."
+    },
+    "/testAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/TestAttempt" },
+      "description": "Completed student test attempts and results, readable only by the owning student or admin."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "SAU admission announcements; published non-archived notices are public."
+    },
+    "/websiteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/WebsiteSettings" },
+      "description": "Global site configuration document at /websiteSettings/global."
+    },
+    "/noteSubjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/NoteSubject" },
+      "description": "Study notes subject taxonomy synced with Google Drive subject folders."
+    },
+    "/noteTopics/{topicId}": {
+      "schema": { "$ref": "#/entities/NoteTopic" },
+      "description": "Study notes topic taxonomy synced with Google Drive topic subfolders."
+    },
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/NoteItem" },
+      "description": "PDF study note metadata stored in Firestore; PDF bytes live privately in Google Drive."
+    },
+    "/noteBookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/NoteBookmark" },
+      "description": "Student bookmarks for published study notes isolated by owner UID."
+    },
+    "/noteActivity/{activityId}": {
+      "schema": { "$ref": "#/entities/NoteActivity" },
+      "description": "Student recent-view activity for published study notes isolated by owner UID."
+    },
+    "/driveIntegration/{docId}": {
+      "schema": { "$ref": "#/entities/DriveIntegration" },
+      "description": "Admin-only non-secret Google Drive connection and root folder status at /driveIntegration/global."
+    }
+  }
+}
